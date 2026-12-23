@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f7f7f5" id="metaTheme">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Advance Communication System · Study Hub</title>
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --surface-sub: #f0efeb;
+    --ink: #141413;
+    --muted: #5c5953;
+    --line: #dfddd6;
+    --accent: #0f5c5c;
+    --accent-ink: #ffffff;
+    --accent-soft: #e6f0f0;
+    --ok: #166534;
+    --ok-soft: #eaf5ee;
+    --bad: #991b1b;
+    --bad-soft: #fcecec;
+    --warn: #92400e;
+    --warn-soft: #fbf3e4;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --nav-h: 62px;
+    --top-h: 54px;
+  }
+  [data-theme="dark"] {
+    --bg: #0f1113;
+    --surface: #171a1e;
+    --surface-sub: #1f242a;
+    --ink: #ecebe7;
+    --muted: #a1a19c;
+    --line: #2b3038;
+    --accent: #4fb3ad;
+    --accent-ink: #0a1414;
+    --accent-soft: #173030;
+    --ok: #6ee7a0;
+    --ok-soft: #13291c;
+    --bad: #fca5a5;
+    --bad-soft: #331717;
+    --warn: #fcd34d;
+    --warn-soft: #302511;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--bg); color: var(--ink); }
+  body {
+    margin: 0;
+    font-family: "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.56;
+    font-size: 17px;
+    font-weight: 600;
+    overflow-x: hidden;
+    padding-top: var(--top-h);
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .app-bar {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--top-h); z-index: 60;
+    background: var(--surface); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 14px; gap: 8px;
+  }
+  .app-title { display: flex; flex-direction: column; min-width: 0; }
+  .app-title h1 { margin: 0; font-size: 16.5px; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app-title span { font-size: 11.5px; font-weight: 600; color: var(--muted); line-height: 1.2; }
+  .bar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .pct-label { font-size: 12px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .pill-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 36px; padding: 0 9px; border-radius: var(--radius-sm);
+    border: 1px solid var(--line); background: var(--surface-sub); color: var(--ink);
+    font-size: 12.5px; font-weight: 700; text-decoration: none;
+  }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: var(--radius-sm);
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+  }
+  .desk-nav { display: none; }
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface); border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: repeat(6, 1fr);
+  }
+  .bnav-btn {
+    border: 0; background: transparent; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font-size: 11px; font-weight: 700; cursor: pointer; position: relative; min-height: 44px; padding: 4px 2px;
+    font-family: inherit;
+  }
+  .bnav-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .bnav-btn.active { color: var(--accent); }
+  .bnav-btn.active::before { content: ""; position: absolute; top: 0; left: 20%; right: 20%; height: 2px; background: var(--accent); }
+
+  main { max-width: 780px; margin: 0 auto; padding: 12px 14px 18px 14px; }
+  .meta-strip {
+    display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between;
+    font-size: 13px; font-weight: 600; color: var(--muted);
+    padding: 8px 0 12px 0; border-bottom: 1px solid var(--line); margin-bottom: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .meta-strip strong { color: var(--ink); font-weight: 700; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  input[type="search"] {
+    width: 100%; min-height: 44px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--ink); font-size: 15px; font-family: inherit;
+  }
+  .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0; min-height: 40px; padding: 0 13px;
+    border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--muted); font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+  .btn {
+    min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .btn-accent { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+  .btn-warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+  .section-head { margin-bottom: 12px; }
+  .section-head h2 { margin: 0 0 3px 0; font-size: 22px; font-weight: 700; line-height: 1.22; }
+  .section-head p { margin: 0; font-size: 14.5px; color: var(--muted); }
+
+  .item, .solved-card, .eq-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md);
+    padding: 14px; margin-bottom: 10px;
+  }
+  .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+  .item h3, .solved-card h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3; }
+  .tag {
+    display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px;
+    border: 1px solid var(--line); color: var(--muted); background: var(--surface-sub); white-space: nowrap;
+  }
+  .tag-t1 { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
+  .tag-t2 { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
+  .tag-t3 { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+  .tag-ok { color: var(--ok); border-color: var(--ok); background: var(--ok-soft); }
+
+  .analogy {
+    background: var(--surface-sub); border-radius: var(--radius-sm);
+    padding: 11px 13px; font-size: 16px; font-weight: 600; line-height: 1.62; margin: 8px 0;
+  }
+  .analogy b { color: var(--accent); font-weight: 700; }
+  .item p { margin: 7px 0; font-size: 15.5px; }
+  .item ul, .item ol { margin: 7px 0 7px 19px; padding: 0; font-size: 15px; }
+  .item li { margin: 4px 0; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; background: var(--surface-sub); padding: 1px 4px; border-radius: 3px; }
+
+  /* Stacked Textbook Fractions */
+  .formula {
+    background: var(--surface-sub); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 12px 14px; margin: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; overflow-x: auto;
+  }
+  .math-row {
+    display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px;
+    font-family: Georgia, "Times New Roman", serif; font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.2;
+  }
+  .math-row sub, .math-row sup { font-size: 0.68em; font-weight: 700; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; }
+  .frac .num { padding: 0 6px 3px 6px; border-bottom: 2px solid var(--ink); text-align: center; white-space: nowrap; }
+  .frac .den { padding: 3px 6px 0 6px; text-align: center; white-space: nowrap; }
+  .math-note { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; }
+  .eq-title { font-size: 14.5px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+
+  .solved-steps { background: var(--surface-sub); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; margin: 8px 0; font-size: 15px; line-height: 1.65; }
+  .solved-ans { display: inline-block; background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok); border-radius: var(--radius-sm); padding: 5px 11px; font-size: 15px; font-weight: 700; margin-top: 2px; }
+  .mistake-note { font-size: 13px; font-weight: 600; color: var(--bad); margin-top: 6px; }
+
+  .svg-box { background: #ffffff; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; margin: 10px 0; text-align: center; overflow-x: auto; }
+  .svg-box svg { max-width: 100%; height: auto; }
+
+  .bar-track { height: 6px; background: var(--surface-sub); border-radius: 3px; overflow: hidden; margin: 8px 0 6px 0; }
+  .bar-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.2s ease; }
+
+  .quiz-q { font-size: 16.5px; font-weight: 700; margin: 7px 0 11px 0; line-height: 1.4; }
+  .opts { display: grid; gap: 8px; }
+  .opt {
+    width: 100%; min-height: 48px; text-align: left; padding: 11px 13px;
+    border: 1.5px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer;
+  }
+  .opt.correct { background: var(--ok-soft); border-color: var(--ok); font-weight: 700; }
+  .opt.wrong { background: var(--bad-soft); border-color: var(--bad); }
+  .reason { display: none; margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--accent-soft); font-size: 14.5px; }
+  .reason.show { display: block; }
+  .gpt-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--accent); font-size: 13.5px; font-weight: 700; text-decoration: none; margin-top: 8px;
+  }
+
+  .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface-sub); padding: 4px; border-radius: var(--radius-sm); border: 1px solid var(--line); margin-bottom: 12px; }
+  .seg-btn { min-height: 42px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 14.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .seg-btn.active { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+
+  .item-state-ok { border-left: 3px solid var(--ok); }
+  .item-state-revise { border-left: 3px solid var(--warn); }
+  .acc-trigger { width: 100%; text-align: left; border: 0; background: transparent; color: inherit; padding: 0; cursor: pointer; font-family: inherit; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .acc-chev { color: var(--muted); font-size: 12.5px; font-weight: 700; flex-shrink: 0; padding-top: 2px; }
+  .acc-body { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.6; }
+  .acc-body.open { display: block; }
+
+  /* Simulation box */
+  .sim-toggle-btn {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 13px;
+    border: 1.5px solid var(--accent); border-radius: var(--radius-sm);
+    background: var(--accent-soft); color: var(--accent); font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; margin: 4px 0 10px 0;
+  }
+  .sim-box { display: none; border: 1.5px solid var(--accent); border-radius: var(--radius-md); background: var(--surface-sub); padding: 12px; margin: 6px 0 12px 0; }
+  .sim-box.open { display: block; }
+  .sim-stage { background: #ffffff; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; margin-bottom: 10px; }
+  .sim-stage svg { display: block; width: 100%; height: auto; }
+  .sim-readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .sim-metric { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 8px; font-variant-numeric: tabular-nums; }
+  .sim-metric small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .sim-metric b { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .sim-slider-row { display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+  .sim-slider-row label { min-width: 96px; }
+  .sim-slider-row input[type="range"] { flex: 1; height: 30px; accent-color: var(--accent); }
+  .sim-slider-row span { min-width: 60px; text-align: right; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+  .table-wrap { overflow-x: auto; margin: 8px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 360px; }
+  th, td { border: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--surface-sub); font-weight: 700; }
+
+  .map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  .map-node { background: var(--surface-sub); border: 1.5px solid var(--line); border-radius: var(--radius-sm); padding: 11px 10px; text-align: left; color: var(--ink); font-family: inherit; cursor: pointer; }
+  .map-node .mn-top { font-size: 12px; font-weight: 700; color: var(--accent); }
+  .map-node .mn-title { font-size: 15.5px; font-weight: 700; line-height: 1.2; }
+  .map-node .mn-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .flow-strip { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+  .flow-step { background: var(--surface-sub); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 14.5px; }
+  .flow-step b { color: var(--accent); }
+  .flow-arrow { text-align: center; font-size: 15px; color: var(--muted); line-height: 1; }
+
+  .timer-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .timer-val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .mock-opt { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); font-size: 15px; cursor: pointer; min-height: 46px; }
+  .mock-opt input { margin-top: 4px; accent-color: var(--accent); }
+  .empty-state { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 15px; }
+  .hidden { display: none !important; }
+
+  @media (min-width: 768px) {
+    body { padding-top: 98px; padding-bottom: 40px; }
+    .bottom-nav { display: none; }
+    .app-bar { padding: 0 28px; }
+    .desk-nav {
+      display: flex; position: fixed; top: var(--top-h); left: 0; right: 0; height: 44px; z-index: 55;
+      background: var(--surface); border-bottom: 1px solid var(--line); padding: 0 28px; gap: 6px;
+    }
+    .dnav-btn { border: 0; background: transparent; color: var(--muted); font-size: 14px; font-weight: 700; padding: 0 16px; cursor: pointer; border-bottom: 2px solid transparent; font-family: inherit; }
+    .dnav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    main { max-width: 1440px; padding: 20px 28px 36px 28px; }
+  }
+  @media (min-width: 1024px) {
+    #learnList, #quizList, #bigList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    #learnList .item, #quizList .item, #bigList .item { margin-bottom: 0; height: 100%; }
+    #learnList .empty-state, #quizList .empty-state, #bigList .empty-state { grid-column: 1 / -1; }
+    #panel-sheet.active, #panel-map.active { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    #panel-sheet > .section-head, #panel-sheet > .item, #panel-map > .section-head, #panel-map > .item:first-of-type { grid-column: 1 / -1; margin-bottom: 0; }
+    #panel-sheet > .solved-card, #panel-sheet > .eq-card, #panel-map > .item { margin-bottom: 0; height: 100%; }
+    .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .search-row { max-width: 560px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-bar">
+  <div class="app-title">
+    <h1>Advance Communication</h1>
+    <span>ETCE/DACS/S5 · Pass mark 24/60</span>
+  </div>
+  <div class="bar-right">
+    <span class="pct-label" id="globalPct">0%</span>
+    <a class="pill-link" href="https://aslamembedded.github.io/industrial-electronics-study-hub/" title="Switch to Industrial Electronics">IE</a>
+    <button class="btn" id="langBtn" type="button" style="min-height:36px; padding:0 10px; font-size:13px;">EN</button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">
+      <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<nav class="desk-nav" aria-label="Primary navigation">
+  <button class="dnav-btn active" data-tab="learn">Notes</button>
+  <button class="dnav-btn" data-tab="quiz">MCQs (52)</button>
+  <button class="dnav-btn" data-tab="big">Long Qs (26)</button>
+  <button class="dnav-btn" data-tab="mock">Mock Exam</button>
+  <button class="dnav-btn" data-tab="sheet">Maths &amp; Formulas</button>
+  <button class="dnav-btn" data-tab="map">Mental Map</button>
+</nav>
+
+<main>
+  <div class="meta-strip" aria-live="polite">
+    <div style="display:flex; flex-wrap:wrap; gap:6px 12px;">
+      <span>PYQ <strong id="mPyq">0/40</strong></span>
+      <span>Predicted <strong id="mPred">0/12</strong></span>
+      <span>Long Qs <strong id="mBig">0/26</strong></span>
+      <span>Target <strong>24/60</strong></span>
+    </div>
+    <button class="btn" id="shareBtn" type="button" style="min-height:34px; padding:0 10px; font-size:12.5px;">Copy progress</button>
+  </div>
+
+  <!-- NOTES -->
+  <section class="panel active" id="panel-learn">
+    <div class="section-head">
+      <h2>Simple Notes</h2>
+      <p>Start with Tier 1 (repeated across Mar 2023, Dec 2024, Jan 2026).</p>
+    </div>
+    <div class="search-row"><input type="search" id="learnSearch" placeholder="Search topic (Satellite, RADAR, Yagi, Fibre, GSM, WDM...)" aria-label="Search notes"></div>
+    <div class="chip-row" id="learnChips">
+      <button class="chip active" data-ef="all">All (12)</button>
+      <button class="chip" data-ef="T1">Tier 1</button>
+      <button class="chip" data-ef="T2">Tier 2</button>
+      <button class="chip" data-ef="T3">Tier 3</button>
+    </div>
+    <div id="learnList"></div>
+  </section>
+
+  <!-- MCQs -->
+  <section class="panel" id="panel-quiz">
+    <div class="section-head">
+      <h2>Group A MCQs</h2>
+      <p>In the exam: 1 mark for option + 1 mark for writing a 1-line reason.</p>
+    </div>
+    <div class="segmented" role="tablist">
+      <button class="seg-btn active" data-qset="pyq" role="tab" aria-selected="true">40 PYQ MCQs</button>
+      <button class="seg-btn" data-qset="pred" role="tab" aria-selected="false">12 Predicted</button>
+    </div>
+    <div class="item" style="padding:12px 14px;">
+      <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700;">
+        <span id="quizScoreLine">0 correct · 0 answered</span>
+        <span id="quizTotalLine" style="color:var(--muted);">40 total</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="quizBar"></div></div>
+      <div class="btn-row">
+        <button class="btn" id="quizShuffleBtn" type="button">Shuffle</button>
+        <button class="btn btn-warn" id="quizWrongBtn" type="button">Retry wrong</button>
+        <button class="btn" id="quizResetBtn" type="button">Reset set</button>
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13.5px; font-weight:600; color:var(--muted); cursor:pointer;">
+        <input type="checkbox" id="hideReasonToggle" style="width:18px; height:18px; accent-color:var(--accent);">
+        Hide 1-line reason until I tap Reveal
+      </label>
+    </div>
+    <div id="quizList"></div>
+  </section>
+
+  <!-- LONG QS -->
+  <section class="panel" id="panel-big">
+    <div class="section-head">
+      <h2>Long Questions &amp; Numericals</h2>
+      <p>Tap to reveal diagram, live simulation, answer, and ChatGPT link.</p>
+    </div>
+    <div class="search-row"><input type="search" id="bigSearch" placeholder="Search question or formula..." aria-label="Search long questions"></div>
+    <div class="chip-row" id="bigChips">
+      <button class="chip active" data-bf="all">All (26)</button>
+      <button class="chip" data-bf="T1">Tier 1</button>
+      <button class="chip" data-bf="T2">Tier 2</button>
+      <button class="chip" data-bf="T3">Tier 3</button>
+      <button class="chip" data-bf="NUM">Numericals (8)</button>
+      <button class="chip" data-bf="REVISE">Revise only</button>
+    </div>
+    <div id="bigList"></div>
+  </section>
+
+  <!-- MOCK EXAM -->
+  <section class="panel" id="panel-mock">
+    <div class="section-head">
+      <h2>60-Mark Mock Paper</h2>
+      <p>15 random MCQs (attempt 10 × 2 = 20m) + 9 Group B (attempt 5 × 8 = 40m).</p>
+    </div>
+    <div class="item">
+      <div class="timer-row">
+        <div>
+          <div style="font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase;">Time left</div>
+          <div class="timer-val" id="mockTimer">02:30:00</div>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn btn-accent" id="timerToggleBtn" type="button">Start</button>
+          <button class="btn" id="timerDrillBtn" type="button">30m drill</button>
+          <button class="btn" id="mockNewBtn" type="button">New paper</button>
+        </div>
+      </div>
+      <div class="btn-row"><button class="btn btn-ok" id="mockCheckBtn" type="button" style="width:100%;">Check Group A MCQ Score</button></div>
+    </div>
+    <div class="item hidden" id="mockScoreCard"></div>
+    <div id="mockArea"></div>
+  </section>
+
+  <!-- MATHS & FORMULAS -->
+  <section class="panel" id="panel-sheet">
+    <div class="section-head">
+      <h2>Solved Maths &amp; Formulas</h2>
+      <p>All 8 verified numericals solved step by step + random practice.</p>
+    </div>
+
+    <div class="item" style="border:1.5px solid var(--accent);">
+      <div class="item-top">
+        <h3>Practice Random Numerical</h3>
+        <span class="tag tag-t3" id="pracType">RADAR Range</span>
+      </div>
+      <p id="pracQ" style="font-weight:700; margin:6px 0 10px 0;"></p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="number" step="any" id="pracInput" placeholder="Enter answer" style="flex:1; min-width:140px; min-height:44px; padding:0 12px; border:1.5px solid var(--line); border-radius:var(--radius-sm); background:var(--surface-sub); color:var(--ink); font-size:15px; font-weight:700; font-family:inherit;">
+        <button class="btn btn-accent" id="pracCheckBtn" type="button">Check</button>
+        <button class="btn" id="pracNewBtn" type="button">New Q</button>
+      </div>
+      <div id="pracResult" class="reason" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="item" style="background:var(--accent-soft); border-color:var(--accent); padding:10px 13px;">
+      <div style="font-size:15px; font-weight:700; color:var(--accent);">8 Verified Repeated Numericals</div>
+    </div>
+
+    <div class="solved-card">
+      <div class="item-top"><h3>M1. Maximum RADAR Range</h3><span class="tag tag-t1">Dec 24 &amp; Jan 26</span></div>
+      <p>f = <b>6 GHz</b>, G = <b>500</b>, P<sub>t</sub> = <b>3 kW</b>, P<sub>min</sub> = <b>10<sup>−12</sup> W</b>, σ = <b>9 m<sup>2</sup></b>. Find R<sub>max</sub>.</p>
+      <div class="formula"><div class="math-row"><span>R<sub>max</sub> =</span><span style="font-size:1.25em;">[</span><span class="frac"><span class="num">P<sub>t</sub> · G<sup>2</sup> · λ<sup>2</sup> · σ</span><span class="den">(4π)<sup>3</sup> · P<sub>min</sub></span></span><span style="font-size:1.25em;">]</span><sup>1/4</sup></div></div>
+      <div class="solved-steps">
+        Step 1: λ = c ÷ f = (3 × 10<sup>8</sup>) ÷ (6 × 10<sup>9</sup>) = <b>0.05 m</b><br>
+        Step 2: Top = 3000 × 500<sup>2</sup> × 0.05<sup>2</sup> × 9 = <b>1.6875 × 10<sup>7</sup></b><br>
+        Step 3: Bottom = (4π)<sup>3</sup> × 10<sup>−12</sup> = 1984.4 × 10<sup>−12</sup> = <b>1.9844 × 10<sup>−9</sup></b><br>
+        Step 4: R<sup>4</sup> = 8.504 × 10<sup>15</sup> → take 4th root (√ then √ again)
+      </div>
+      <div class="solved-ans">Answer: R<sub>max</sub> = 9.60 km</div>
+      <div class="mistake-note">Calculator trick: Press √ twice to get the 4th root!</div>
+    </div>
+
+    <div class="solved-card">
+      <div class="item-top"><h3>M2. Antenna Efficiency &amp; Directivity</h3><span class="tag tag-t1">Jan 26 Q7c</span></div>
+      <p>R<sub>r</sub> = <b>72 Ω</b>, R<sub>L</sub> = <b>8 Ω</b>, Power gain G = <b>16</b>. Find η and D.</p>
+      <div class="formula"><div class="math-row"><span>η =</span><span class="frac"><span class="num">R<sub>r</sub></span><span class="den">R<sub>r</sub> + R<sub>L</sub></span></span><span style="color:var(--muted); margin:0 8px;">|</span><span>D =</span><span class="frac"><span class="num">G</span><span class="den">η</span></span></div></div>
+      <div class="solved-steps">
+        η = 72 ÷ (72 + 8) = 72 ÷ 80 = <b>0.90 (90%)</b><br>
+        D = 16 ÷ 0.90 = <b>17.78</b>
+      </div>
+      <div class="solved-ans">Answer: η = 90%, D = 17.78</div>
+    </div>
+
+    <div class="solved-card">
+      <div class="item-top"><h3>M3. Antenna Efficiency &amp; Directivity</h3><span class="tag tag-t2">Dec 24 Q7a</span></div>
+      <p>R<sub>r</sub> = <b>50 Ω</b>, R<sub>L</sub> = <b>25 Ω</b>, Power gain G = <b>20</b>. Find η and D.</p>
+      <div class="solved-steps">
+        η = 50 ÷ (50 + 25) = 50 ÷ 75 = <b>0.667 (66.7%)</b><br>
+        D = 20 ÷ 0.667 = <b>30</b>
+      </div>
+      <div class="solved-ans">Answer: η = 66.7%, D = 30</div>
+    </div>
+
+    <div class="solved-card">
+      <div class="item-top"><h3>M4. Optical Fibre NA (Jan 2026)</h3><span class="tag tag-t1">Jan 26 Q8b</span></div>
+      <p>Core n<sub>1</sub> = <b>1.47</b>, Cladding n<sub>2</sub> = <b>1.0</b>. Find Numerical Aperture (NA).</p>
+      <div class="formula"><div class="math-row"><span>NA = √(n<sub>1</sub><sup>2</sup> − n<sub>2</sub><sup>2</sup>)</span></div></div>
+      <div class="solved-steps">
+        NA = √(1.47<sup>2</sup> − 1.0<sup>2</sup>) = √(2.1609 − 1.0) = √1.1609 = <b>1.077</b>
+      </div>
+      <div class="solved-ans">Answer: NA = 1.077 (note: n₂ = 1.0 is unusual air cladding)</div>
+    </div>
+
+    <div class="solved-card">
+      <div class="item-top"><h3>M5. Fibre NA &amp; Critical Angle</h3><span class="tag tag-t1">Dec 24 Q8a &amp; MCQ</span></div>
+      <p><b>(a)</b> n<sub>1</sub> = 1.6, n<sub>2</sub> = 1.5 → find NA.<br><b>(b)</b> n<sub>1</sub> = 1.4, n<sub>2</sub> = 1.36 → find critical angle θ<sub>c</sub>.</p>
+      <div class="formula"><div class="math-row"><span>θ<sub>c</sub> = sin<sup>−1</sup>(</span><span class="frac"><span class="num">n<sub>2</sub></span><span class="den">n<sub>1</sub></span></span><span>)</span></div></div>
+      <div class="solved-steps">
+        (a) NA = √(1.6<sup>2</sup> − 1.5<sup>2</sup>) = √(2.56 − 2.25) = √0.31 = <b>0.557</b><br>
+        (b) θ<sub>c</sub> = sin<sup>−1</sup>(1.36 ÷ 1.4) = sin<sup>−1</sup>(0.9714) = <b>76.26°</b>
+      </div>
+      <div class="solved-ans">NA = 0.557 · θ<sub>c</sub> = 76.26°</div>
+    </div>
+
+    <div class="solved-card">
+      <div class="item-top"><h3>M6. Cellular Duplex Channels</h3><span class="tag tag-t2">Jan 26 Q5c</span></div>
+      <p>Total spectrum = <b>20 MHz</b>, each simplex channel = <b>25 kHz</b>, reuse factor <b>N = 4</b>. Find total duplex channels and channels per cell.</p>
+      <div class="solved-steps">
+        Duplex channel = 2 × 25 kHz = <b>50 kHz</b><br>
+        Total duplex channels = 20,000 ÷ 50 = <b>400</b><br>
+        Channels per cell = 400 ÷ 4 = <b>100</b>
+      </div>
+      <div class="solved-ans">Answer: 400 duplex channels · 100 per cell</div>
+    </div>
+
+    <div class="solved-card">
+      <div class="item-top"><h3>M7. RADAR Power ×16 Rule</h3><span class="tag tag-t2">Dec 24 MCQ v</span></div>
+      <p>If RADAR peak transmitted power is increased by a factor of <b>16</b>, maximum range increases by how many times?</p>
+      <div class="solved-steps">
+        Range R ∝ P<sub>t</sub><sup>1/4</sup> → 16<sup>1/4</sup> = √(√16) = √4 = <b>2</b>
+      </div>
+      <div class="solved-ans">Answer: 2 times</div>
+    </div>
+
+    <div class="solved-card">
+      <div class="item-top"><h3>M8. Fibre Attenuation &amp; Output Power</h3><span class="tag tag-t3">Teacher Q14</span></div>
+      <p>Length <b>20 km</b>, loss <b>0.25 dB/km</b>, 2 connectors of <b>0.5 dB</b> each, P<sub>in</sub> = <b>5 mW</b>.</p>
+      <div class="solved-steps">
+        Fibre loss = 20 × 0.25 = 5 dB · Connector loss = 2 × 0.5 = 1 dB<br>
+        Total loss = 5 + 1 = <b>6 dB</b><br>
+        P<sub>out</sub> = 5 × 10<sup>−6/10</sup> = 5 × 0.251 = <b>1.26 mW</b>
+      </div>
+      <div class="solved-ans">Total loss = 6 dB · P<sub>out</sub> = 1.26 mW</div>
+    </div>
+
+    <div class="item" style="background:var(--accent-soft); border-color:var(--accent); padding:10px 13px;">
+      <div style="font-size:15px; font-weight:700; color:var(--accent);">Core Formula Cards</div>
+    </div>
+    <div class="eq-card"><div class="eq-title">Kepler's 3rd Law</div><div class="formula"><div class="math-row"><span>T<sup>2</sup> ∝ a<sup>3</sup></span></div><div class="math-note">GEO altitude = 35,786 km · Period = 24 hours</div></div></div>
+    <div class="eq-card"><div class="eq-title">RADAR Echo Range &amp; Doppler</div><div class="formula"><div class="math-row"><span>R =</span><span class="frac"><span class="num">c · t</span><span class="den">2</span></span><span style="color:var(--muted); margin:0 8px;">|</span><span>f<sub>d</sub> =</span><span class="frac"><span class="num">2 v f<sub>0</sub></span><span class="den">c</span></span></div><div class="math-note">c = 3 × 10<sup>8</sup> m/s · t = round-trip echo time</div></div></div>
+    <div class="eq-card"><div class="eq-title">Antenna Gain &amp; Dipole Impedance</div><div class="formula"><div class="math-row"><span>G = η · D</span><span style="color:var(--muted); margin:0 8px;">|</span><span>λ =</span><span class="frac"><span class="num">c</span><span class="den">f</span></span></div><div class="math-note">Half-wave dipole ≈ 73 Ω · Folded dipole ≈ 300 Ω</div></div></div>
+    <div class="eq-card"><div class="eq-title">Optical Fibre Acceptance Angle</div><div class="formula"><div class="math-row"><span>θ<sub>a</sub> = sin<sup>−1</sup>(NA)</span></div><div class="math-note">NA = √(n<sub>1</sub><sup>2</sup> − n<sub>2</sub><sup>2</sup>) · Loss = 10 log<sub>10</sub>(P<sub>in</sub>/P<sub>out</sub>)</div></div></div>
+  </section>
+
+  <!-- MENTAL MAP -->
+  <section class="panel" id="panel-map">
+    <div class="section-head">
+      <h2>Full Subject Mental Model</h2>
+      <p>How all 5 units of Advance Communication connect in one glance.</p>
+    </div>
+    <div class="item">
+      <h3>1. Five Units, One Big Story</h3>
+      <div class="svg-box">
+        <svg viewBox="0 0 360 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="10" width="108" height="58" rx="6" fill="#e6f0f0" stroke="#0f5c5c" stroke-width="1.5"/>
+          <text x="62" y="29" font-size="9.5" font-weight="800" fill="#0f5c5c" text-anchor="middle">UNIT 1: SATELLITE</text>
+          <text x="62" y="43" font-size="8.2" font-weight="600" text-anchor="middle">Space relays</text>
+          <text x="62" y="56" font-size="7.5" fill="#5c5953" text-anchor="middle">GEO · Transponder</text>
+
+          <rect x="126" y="10" width="108" height="58" rx="6" fill="#fcecec" stroke="#991b1b" stroke-width="1.5"/>
+          <text x="180" y="29" font-size="9.5" font-weight="800" fill="#991b1b" text-anchor="middle">UNIT 2: RADAR</text>
+          <text x="180" y="43" font-size="8.2" font-weight="600" text-anchor="middle">Find targets</text>
+          <text x="180" y="56" font-size="7.5" fill="#5c5953" text-anchor="middle">Range · Doppler</text>
+
+          <rect x="244" y="10" width="108" height="58" rx="6" fill="#fbf3e4" stroke="#92400e" stroke-width="1.5"/>
+          <text x="298" y="29" font-size="9.5" font-weight="800" fill="#92400e" text-anchor="middle">UNIT 4: ANTENNA</text>
+          <text x="298" y="43" font-size="8.2" font-weight="600" text-anchor="middle">Launch waves</text>
+          <text x="298" y="56" font-size="7.5" fill="#5c5953" text-anchor="middle">Yagi · Dish · Dipole</text>
+
+          <rect x="8" y="84" width="166" height="56" rx="6" fill="#eaf5ee" stroke="#166534" stroke-width="1.6"/>
+          <text x="91" y="103" font-size="10" font-weight="800" fill="#166534" text-anchor="middle">UNIT 3: MOBILE (26.7%)</text>
+          <text x="91" y="118" font-size="8.5" font-weight="600" text-anchor="middle">GSM · Handoff · 1G-4G</text>
+          <text x="91" y="131" font-size="7.5" fill="#5c5953" text-anchor="middle">Bluetooth · Wi-Fi · WiMAX</text>
+
+          <rect x="186" y="84" width="166" height="56" rx="6" fill="#e6f0f0" stroke="#0f5c5c" stroke-width="1.6"/>
+          <text x="269" y="103" font-size="10" font-weight="800" fill="#0f5c5c" text-anchor="middle">UNIT 5: OPTICAL (26.7%)</text>
+          <text x="269" y="118" font-size="8.5" font-weight="600" text-anchor="middle">Light inside glass fibre</text>
+          <text x="269" y="131" font-size="7.5" fill="#5c5953" text-anchor="middle">LED/LASER · PIN/APD · WDM</text>
+        </svg>
+      </div>
+    </div>
+    <div class="item">
+      <h3>2. Jump to Any Unit</h3>
+      <div class="map-grid">
+        <button class="map-node" type="button" onclick="switchTab('learn'); document.getElementById('learnSearch').value='satellite'; renderLearn();"><div class="mn-top">Unit 1 · 15.6%</div><div class="mn-title">Satellite</div><div class="mn-sub">Kepler, GEO, Transponder, FDMA/TDMA</div></button>
+        <button class="map-node" type="button" onclick="switchTab('learn'); document.getElementById('learnSearch').value='radar'; renderLearn();"><div class="mn-top">Unit 2 · 13.3%</div><div class="mn-title">RADAR</div><div class="mn-sub">Doppler, Range Eq, MTI, Duplexer</div></button>
+        <button class="map-node" type="button" onclick="switchTab('learn'); document.getElementById('learnSearch').value='gsm'; renderLearn();"><div class="mn-top">Unit 3 · 26.7%</div><div class="mn-title">Mobile &amp; Wireless</div><div class="mn-sub">GSM, Handoff, BT, Wi-Fi, WiMAX</div></button>
+        <button class="map-node" type="button" onclick="switchTab('learn'); document.getElementById('learnSearch').value='antenna'; renderLearn();"><div class="mn-top">Unit 4 · 17.8%</div><div class="mn-title">Antenna</div><div class="mn-sub">Gain, Directivity, Yagi, Parabolic</div></button>
+        <button class="map-node" type="button" onclick="switchTab('learn'); document.getElementById('learnSearch').value='fibre'; renderLearn();" style="grid-column:1 / -1;"><div class="mn-top">Unit 5 · 26.7%</div><div class="mn-title">Optical Fibre Communication</div><div class="mn-sub">TIR, NA, Losses, SMF/MMF, LED/LASER, PIN/APD, WDM, SONET, OFDM</div></button>
+      </div>
+    </div>
+    <div class="item">
+      <h3>3. Safest 5 Choices in Exam Hall</h3>
+      <div class="flow-strip">
+        <div class="flow-step"><b>1. Satellite:</b> Block diagram + Transponder + GEO + Kepler's laws.</div>
+        <div class="flow-step"><b>2. RADAR:</b> Doppler + Range Equation + 9.60 km numerical.</div>
+        <div class="flow-step"><b>3. Optical Fibre:</b> Block diagram + Losses + NA / θc numerical.</div>
+        <div class="flow-step"><b>4. Antenna:</b> 5 terms + Yagi-Uda/Parabolic + η &amp; D numerical.</div>
+        <div class="flow-step"><b>5. Mobile / Short Notes:</b> GSM + Handoff + WDM / SONET / OFDM / APD.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" aria-label="Bottom navigation">
+  <button class="bnav-btn active" data-tab="learn"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Notes</span></button>
+  <button class="bnav-btn" data-tab="quiz"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m8 12 2.5 2.5L16 9"/></svg><span>MCQs</span></button>
+  <button class="bnav-btn" data-tab="big"><svg viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/></svg><span>Long Qs</span></button>
+  <button class="bnav-btn" data-tab="mock"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span>Mock</span></button>
+  <button class="bnav-btn" data-tab="sheet"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/></svg><span>Maths</span></button>
+  <button class="bnav-btn" data-tab="map"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="8.5" y="14" width="7" height="7" rx="1"/><path d="M6.5 10v2h11v-2M12 12v2"/></svg><span>Map</span></button>
+</nav>
+
+<script>
+const PYQ_MCQS = [
+  { id: 1, year: "Jan 26", q: "Kepler's 3rd law relates a satellite's orbital period to its ____.", opts: ["Mass", "Radius of orbit", "Rotational speed", "Inclination"], ans: 1, reason: "T² is proportional to a³ (cube of orbital radius/semi-major axis)." },
+  { id: 2, year: "Jan 26", q: "GEO satellites appear stationary because ____.", opts: ["They move very slowly", "They rotate with Earth's angular velocity", "Their orbit is circular", "They have very high altitude"], ans: 1, reason: "A GEO satellite completes 1 orbit in 24 hours, matching Earth's spin." },
+  { id: 3, year: "Dec 24", q: "Height of a geostationary satellite above Earth is ____.", opts: ["42,164 km", "22,236 km", "35,786 km", "26,199 km"], ans: 2, reason: "35,786 km above equator (42,164 km is measured from Earth's center)." },
+  { id: 4, year: "Dec 24", q: "The satellite moves fastest when it is at ____.", opts: ["Apogee", "Perigee", "Posigrade", "Zenith"], ans: 1, reason: "By Kepler's 2nd law, speed is highest when closest to Earth (perigee)." },
+  { id: 5, year: "Dec 24", q: "The escape velocity from Earth is ____.", opts: ["25,000 miles/h", "11.2 km/s", "Both (a) and (b)", "Both wrong"], ans: 2, reason: "11.2 km/s equals approximately 25,000 miles per hour." },
+  { id: 6, year: "Jan 26", q: "Frequency reuse in satellites is achieved mainly by ____.", opts: ["Beam switching", "Polarization", "High power amplifiers", "Transponder bandwidth"], ans: 1, reason: "Orthogonal polarization and spot beams let the same frequency carry separate signals." },
+  { id: 7, year: "Mar 23", q: "The transmitter-receiver combination in a satellite is called a ____.", opts: ["Relay", "Repeater", "Transponder", "Duplexer"], ans: 2, reason: "Transponder receives uplink signal, amplifies, shifts frequency, and transmits downlink." },
+  { id: 8, year: "Mar 23", q: "The earth area covered by a satellite radio beam is called ____.", opts: ["Beam width", "Band width", "Footprint", "Zone"], ans: 2, reason: "Footprint is the ground coverage zone of the satellite antenna." },
+  { id: 9, year: "Mar 23", q: "Why shift from C-band to Ku-band in satellite communication?", opts: ["Lesser attenuation", "Less power requirement", "More bandwidth", "Overcrowding"], ans: 3, reason: "C-band is heavily overcrowded by terrestrial microwave links." },
+  { id: 10, year: "Mar 23", q: "Why use VHF, UHF, and microwaves for satellites?", opts: ["More bandwidth", "More spectrum", "Not diffracted/reflected by ionosphere", "Cheap"], ans: 2, reason: "High frequencies pass straight through the ionosphere into space." },
+  { id: 11, year: "Mar 23", q: "Reason for carrying multiple transponders in a satellite?", opts: ["More operating channels", "Better reception", "More gain", "Redundancy"], ans: 0, reason: "Each transponder handles its own frequency channel, increasing total capacity." },
+  { id: 12, year: "Jan 26", q: "RADAR range is directly proportional to ____.", opts: ["Transmitted power", "Pulse width", "Duty cycle", "Receiver bandwidth"], ans: 0, reason: "R ∝ Pt^(1/4), so raising power increases range (fastest among listed options)." },
+  { id: 13, year: "Dec 24", q: "If peak RADAR power increases by 16 times, max range increases by factor ____.", opts: ["2", "4", "8", "16"], ans: 0, reason: "R ∝ Pt^(1/4) and 16^(1/4) = 2." },
+  { id: 14, year: "Jan 26", q: "Main function of duplexer in RADAR is to ____.", opts: ["Increase antenna gain", "Protect receiver during transmission", "Improve Doppler resolution", "Reduce noise"], ans: 1, reason: "Duplexer lets one antenna transmit high power and receive weak echoes safely." },
+  { id: 15, year: "Mar 23", q: "In RADAR, D stands for ____.", opts: ["Delete", "Duration", "Detection", "Delta"], ans: 2, reason: "RADAR = Radio Detection And Ranging." },
+  { id: 16, year: "Mar 23", q: "A ____ determines target range by round-trip time of a pulsed microwave.", opts: ["Pulse radar", "Doppler radar", "Cross section radar", "Star"], ans: 0, reason: "Pulse radar calculates distance using R = c·t / 2." },
+  { id: 17, year: "Mar 23", q: "RADAR using the same antenna for transmit and receive is ____.", opts: ["Monostatic radar", "Bistatic radar", "Monopole radar", "Dipole radar"], ans: 0, reason: "One shared antenna via a duplexer = monostatic." },
+  { id: 18, year: "Mar 23", q: "Operations performed using RADARs include ____.", opts: ["Detection", "Tracking", "Locating", "All mentioned"], ans: 3, reason: "RADAR detects, locates, and tracks targets." },
+  { id: 19, year: "Mar 23", q: "Echoes are observed from ____ in RADARs.", opts: ["Targets", "Antennas", "Repeaters", "Systems"], ans: 0, reason: "Radio waves bounce off targets and return as echoes." },
+  { id: 20, year: "Dec 24", q: "Drawback of MTI RADAR not seen in CW RADAR is ____.", opts: ["Delay line", "Complex circuitry", "High power", "Blind speed"], ans: 3, reason: "At blind speeds, the Doppler shift hides the moving target from the canceller." },
+  { id: 21, year: "Dec 24", q: "The Doppler effect is used in ____.", opts: ["PPI plotting", "MTI system", "FM radar", "CW radar"], ans: 1, reason: "MTI RADAR uses Doppler frequency shift to separate moving targets from clutter." },
+  { id: 22, year: "Jan 26", q: "Frequency reuse in cellular systems increases ____.", opts: ["Network delay", "Coverage area", "Spectrum efficiency", "Call dropping"], ans: 2, reason: "Reusing frequencies across distant cells multiplies capacity per unit spectrum." },
+  { id: 23, year: "Jan 26", q: "4G LTE mainly uses which modulation/access?", opts: ["AM", "FM", "OFDM", "CDMA"], ans: 2, reason: "OFDM (OFDMA downlink) gives high speed and resists multipath fading." },
+  { id: 24, year: "Jan 26", q: "GSM uses which multiple access technique?", opts: ["FDMA only", "TDMA only", "FDMA + TDMA", "CDMA"], ans: 2, reason: "Splits spectrum into 200 kHz channels (FDMA), each with 8 time slots (TDMA)." },
+  { id: 25, year: "Jan 26", q: "Bluetooth operates in which band?", opts: ["900 MHz", "1.5 GHz", "2.4 GHz ISM", "5.8 GHz"], ans: 2, reason: "Unlicensed 2.4 GHz ISM band is standard for Bluetooth." },
+  { id: 26, year: "Mar 23", q: "Shape of a cell in cellular systems is ____.", opts: ["Circular", "Square", "Hexagonal", "Triangular"], ans: 2, reason: "Hexagons tile together without gaps or large overlaps." },
+  { id: 27, year: "Mar 23", q: "A mobile phone uses ____ duplex communication.", opts: ["Half", "Full", "Zero", "Both"], ans: 1, reason: "You can talk and listen at the exact same time." },
+  { id: 28, year: "Dec 24", q: "Which problem occurs due to adjacent channel interference?", opts: ["Cross talk", "Missed calls", "Blocked calls", "Near-far effect"], ans: 0, reason: "Neighboring channels leak into each other causing crosstalk." },
+  { id: 29, year: "Dec 24", q: "Subsystem providing radio transmission between mobile station and MSC is ____.", opts: ["BSS", "NSS", "OSS", "BSC"], ans: 0, reason: "Base Station Subsystem (BTS + BSC) handles the radio link." },
+  { id: 30, year: "Mar 23", q: "Technology that extends cell boundary to hard-to-reach places is ____.", opts: ["Sectoring", "Cell splitting", "Micro cell zone concept", "Scattering"], ans: 2, reason: "Micro-cell zones extend coverage cleanly with lower handoffs." },
+  { id: 31, year: "Jan 26", q: "Antenna gain indicates ____.", opts: ["Transmitter power", "Directional concentration of power", "Bandwidth", "Antenna height"], ans: 1, reason: "Gain measures how tightly energy is focused in one direction." },
+  { id: 32, year: "Jan 26", q: "Parameter showing how narrow an antenna beam is ____.", opts: ["Bandwidth", "Beamwidth", "Gain", "Efficiency"], ans: 1, reason: "Smaller half-power beamwidth = narrower, sharper beam." },
+  { id: 33, year: "Dec 24", q: "Relation between directivity and half-power beamwidth is ____.", opts: ["Linear", "Inverse", "Logarithmic", "None"], ans: 1, reason: "Narrower beamwidth concentrates energy, giving higher directivity." },
+  { id: 34, year: "Mar 23", q: "Radiation is plotted graphically in terms of ____.", opts: ["Field patterns", "Power patterns", "Both (a) and (b)", "Direction pattern"], ans: 2, reason: "Both field strength and power patterns are plotted." },
+  { id: 35, year: "Jan 26", q: "Optical fibre offers low loss because ____.", opts: ["Copper is used", "Light does not attenuate", "It uses total internal reflection", "Laser is used"], ans: 2, reason: "Light stays trapped inside the core by total internal reflection (n1 > n2)." },
+  { id: 36, year: "Jan 26", q: "Step-index fibre has ____.", opts: ["Graded refractive index", "Uniform refractive index", "No core", "No cladding"], ans: 1, reason: "Core index is uniform and steps down sharply at the cladding boundary." },
+  { id: 37, year: "Jan 26", q: "LASER is preferred over LED because it provides ____.", opts: ["Wider spectrum", "Coherent and narrow beam", "Cheaper source", "Higher temp stability"], ans: 1, reason: "Narrow coherent beam couples more power into fibre with less dispersion." },
+  { id: 38, year: "Jan 26", q: "WDM is similar to ____.", opts: ["TDM", "Frequency division multiplexing", "AM", "SDM"], ans: 1, reason: "Different light wavelengths act like different carrier frequencies on one fibre." },
+  { id: 39, year: "Dec 24", q: "Spontaneous emission occurs in ____.", opts: ["RADAR", "OFC", "LASER", "LED"], ans: 3, reason: "LED uses spontaneous emission; LASER uses stimulated emission." },
+  { id: 40, year: "Dec 24", q: "Numerical aperture for core n1 = 1.6 and cladding n2 = 1.5 is ____.", opts: ["0.55677", "5.567", "55.677", "0.67755"], ans: 0, reason: "NA = √(1.6² − 1.5²) = √(2.56 − 2.25) = √0.31 = 0.55677." }
+];
+
+const PRED_MCQS = [
+  { id: 101, year: "Unit 5", q: "In WDM, W stands for ____.", opts: ["Wave", "Wavelength", "Wide", "Wire"], ans: 1, reason: "WDM = Wavelength Division Multiplexing." },
+  { id: 102, year: "Unit 5", q: "In APD, A stands for ____.", opts: ["Avalanche", "Advance", "Admin", "Audio"], ans: 0, reason: "APD = Avalanche Photodiode (uses internal gain multiplication)." },
+  { id: 103, year: "Unit 5", q: "Dispersion is highest in which optical fibre?", opts: ["Single-mode step-index", "Graded-index", "Multimode step-index", "Glass core"], ans: 2, reason: "Many rays take different path lengths, spreading pulses out." },
+  { id: 104, year: "Unit 5", q: "In LASER, L stands for ____.", opts: ["Line", "Limit", "Last", "Light"], ans: 3, reason: "Light Amplification by Stimulated Emission of Radiation." },
+  { id: 105, year: "Unit 4", q: "Input impedance of a half-wave dipole is approximately ____.", opts: ["50 Ω", "73 Ω", "300 Ω", "600 Ω"], ans: 1, reason: "Half-wave dipole ≈ 73 Ω; folded dipole ≈ 300 Ω." },
+  { id: 106, year: "Unit 4", q: "The driven element of a Yagi-Uda antenna is normally a ____.", opts: ["Folded dipole", "Horn", "Dish", "Loop"], ans: 0, reason: "Folded dipole gives ~300 Ω impedance matching TV feeder cables." },
+  { id: 107, year: "Unit 4", q: "An isotropic radiator radiates ____.", opts: ["Only upward", "Uniformly in all directions", "In a narrow beam", "Only horizontally"], ans: 1, reason: "It is an ideal point source used as a reference for gain." },
+  { id: 108, year: "Unit 2", q: "If RADAR echo time is 200 µs, the target range is ____.", opts: ["15 km", "30 km", "60 km", "10 km"], ans: 1, reason: "R = ct/2 = (3×10⁸ × 200×10⁻⁶)/2 = 30,000 m = 30 km." },
+  { id: 109, year: "Unit 1", q: "One-way propagation delay for a GEO satellite is about ____.", opts: ["1 ms", "12 ms", "120 ms", "2 seconds"], ans: 2, reason: "35,786 km ÷ 300,000 km/s ≈ 0.12 s (round-trip ≈ 0.24 s)." },
+  { id: 110, year: "Unit 3", q: "Which database in GSM stores permanent subscriber info?", opts: ["VLR", "HLR", "EIR", "AUC"], ans: 1, reason: "Home Location Register (HLR) keeps permanent user profiles." },
+  { id: 111, year: "Unit 3", q: "Which access uses code spreading so all users share the same band?", opts: ["TDMA", "FDMA", "CDMA", "SDMA"], ans: 2, reason: "CDMA assigns unique orthogonal spreading codes to each user." },
+  { id: 112, year: "Unit 5", q: "OC-1 data rate in SONET is ____.", opts: ["1.544 Mbps", "10 Mbps", "51.84 Mbps", "100 Mbps"], ans: 2, reason: "Base SONET optical carrier OC-1 operates at 51.84 Mbps." }
+];
+
+const NOTES = [
+  { id: "n1", tier: "T1", years: "23, 24, 26", title: "1. Satellite Block Diagram, Transponder & GEO",
+    en: "A communication satellite sits high in space and acts like a giant mirror-relay in the sky. A ground station sends a weak high-frequency signal up (uplink), the satellite's transponder catches it, amplifies it, shifts its frequency so it does not interfere with itself, and beams it back down (downlink) to cover a wide area of Earth called its footprint.",
+    bn: "কমিউনিকেশন স্যাটেলাইট হলো আকাশে রাখা একটা বিশাল রিলে টাওয়ারের মতো। পৃথিবীর স্টেশন থেকে যে সিগন্যাল ওপরে পাঠানো হয়, তাকে বলে <b>Uplink</b>। স্যাটেলাইটের ভেতরের <b>Transponder</b> সেই দুর্বল সিগন্যাল ধরে বড় (amplify) করে, ফ্রিকোয়েন্সি বদলে (যাতে নিজের সিগন্যাল নিজের সাথে না মেলে) আবার নিচে পৃথিবীতে পাঠায় — এটাই <b>Downlink</b>। আর পৃথিবীর যে অঞ্চল জুড়ে এই সিগন্যাল পৌঁছায় তাকে বলে <b>Footprint</b>।",
+    html: `<div class="formula"><div class="math-row"><span>GEO Height = 35,786 km</span><span style="color:var(--muted); margin:0 6px;">|</span><span>Period = 24 hrs</span></div><div class="math-note">One-way delay ≈ 0.12 s · Round-trip ≈ 0.24 s</div></div><ul><li><b>Transponder blocks:</b> Receive antenna → LNA → Mixer/Translator → Filter → HPA → Transmit antenna.</li><li><b>Downlink &lt; Uplink:</b> Lower frequency suffers less rain/path loss.</li></ul>` },
+  { id: "n2", tier: "T1", years: "23, 24, 26", title: "2. Kepler's Laws, Apogee & Perigee",
+    en: "Kepler's three laws describe how every satellite orbits Earth. First: orbits are ellipses with Earth at one focus. Second: a satellite moves faster when closer to Earth (perigee) and slower when farthest (apogee). Third: a bigger orbit takes a much longer time to complete (period squared is proportional to radius cubed).",
+    bn: "কেপলারের ৩টি সূত্র বলে স্যাটেলাইট কীভাবে পৃথিবীর চারদিকে ঘোরে। (১) কক্ষপথ ডিম্বাকৃতি (ellipse), পৃথিবী এর এক ফোকাসে থাকে। (২) স্যাটেলাইট পৃথিবীর সবচেয়ে কাছে থাকলে (<b>Perigee</b>) সবচেয়ে জোরে ঘোরে, আর সবচেয়ে দূরে থাকলে (<b>Apogee</b>) আস্তে ঘোরে। (৩) কক্ষপথ যত বড় হবে, এক চক্কর ঘুরতে সময় তত বেশি লাগবে (<code>T² ∝ a³</code>)।",
+    html: `<div class="formula"><div class="math-row"><span>T<sup>2</sup> ∝ a<sup>3</sup></span></div><div class="math-note">Perigee = closest (fastest) · Apogee = farthest (slowest)</div></div>` },
+  { id: "n3", tier: "T1", years: "23, 24, 26", title: "3. RADAR, Doppler Effect & Range Equation",
+    en: "RADAR sends a radio pulse toward a plane or ship and times how long the echo takes to bounce back. Since radio waves travel at the speed of light, half of the round-trip time gives the distance. If the target is moving, the returned frequency shifts slightly — that is the Doppler effect, which MTI RADAR uses to ignore stationary buildings and spot only moving targets.",
+    bn: "<b>RADAR</b> হলো আকাশে রেডিও তরঙ্গ ছুড়ে দিয়ে তার প্রতিধ্বনি (echo) শুনে লক্ষ্যবস্তুর দূরত্ব বের করার যন্ত্র। যেতে আর আসতে মোট যে সময় লাগে তার অর্ধেককে আলোর বেগ দিয়ে গুণ করলেই দূরত্ব পাওয়া যায় (<code>R = ct/2</code>)। আর লক্ষ্যবস্তু নড়তে থাকলে ফিরে আসা তরঙ্গের ফ্রিকোয়েন্সি সামান্য বদলে যায় — একেই <b>Doppler Effect</b> বলে। <b>MTI RADAR</b> এটা দিয়ে স্থির গাছপালা বা পাহাড় বাদ দিয়ে শুধু চলন্ত প্লেন চেনে!",
+    html: `<div class="formula"><div class="math-row"><span>R =</span><span class="frac"><span class="num">c · t</span><span class="den">2</span></span><span style="color:var(--muted); margin:0 8px;">|</span><span>R ∝ P<sub>t</sub><sup>1/4</sup></span></div></div><ul><li><b>Duplexer:</b> Lets one antenna transmit and receive safely.</li><li><b>Blind speed:</b> Speed where Doppler cancels out in MTI RADAR.</li></ul>` },
+  { id: "n4", tier: "T1", years: "23, 24, 26", title: "4. Antenna Key Terms (Gain, Directivity, BW, Beamwidth)",
+    en: "Think of an antenna like a flashlight. Directivity tells you how tightly it focuses light in one direction compared to a bare bulb. Gain includes real-world heat losses (Gain = Efficiency × Directivity). Beamwidth is how narrow the beam angle is (narrower beam = higher gain). Bandwidth is the usable frequency range where it works well.",
+    bn: "অ্যান্টেনাকে একটা টর্চলাইটের মতো ভাবো। সাধারণ বাল্ব চারদিকে সমান আলো ছড়ায়, কিন্তু টর্চ আলোকে একদিকে ফোকাস করে। <b>Directivity</b> বলে অ্যান্টেনা কতটা ভালো ফোকাস করতে পারে। <b>Gain</b> হলো আসল ফোকাসিং ক্ষমতা (অভ্যন্তরীণ লস বাদ দিয়ে: <code>G = η × D</code>)। <b>Beamwidth</b> হলো আলোর রশ্মি কতটা সরু (রশ্মি যত সরু, গেইন তত বেশি)। <b>Bandwidth</b> হলো যে ফ্রিকোয়েন্সি রেঞ্জে অ্যান্টেনা ভালো কাজ করে।",
+    html: `<div class="formula"><div class="math-row"><span>η =</span><span class="frac"><span class="num">R<sub>r</sub></span><span class="den">R<sub>r</sub> + R<sub>L</sub></span></span><span style="color:var(--muted); margin:0 8px;">|</span><span>G = η · D</span></div></div>` },
+  { id: "n5", tier: "T1", years: "23, 24, 26", title: "5. Yagi-Uda & Parabolic Reflector Antenna",
+    en: "The Yagi-Uda antenna (classic rooftop TV antenna) uses three parts: a slightly longer metal rod behind (Reflector) that bounces waves forward, a center active rod (Driven Element, usually folded dipole ~300 Ω), and shorter rods in front (Directors) that aim the beam sharply. A Parabolic Dish focuses weak satellite waves onto one single point called the focus, where a small feed horn sits.",
+    bn: "<b>Yagi-Uda অ্যান্টেনা</b> (পুরনো ছাদের টিভি অ্যান্টেনা)-তে ৩টি অংশ থাকে: পেছনে একটু লম্বা রড (<b>Reflector</b>) যা সিগন্যাল সামনে ঠেলে দেয়, মাঝখানে আসল সংযুক্ত রড (<b>Driven Element</b>, ~300 Ω folded dipole), আর সামনে ছোট রডগুলো (<b>Directors</b>) যা সিগন্যালকে একদিকে ফোকাস করে। আর <b>Parabolic Dish</b> হলো স্যাটেলাইটের ছাতার মতো — দূর থেকে আসা দুর্বল সিগন্যালকে একটা বিন্দুতে (<b>Focus</b>) জড়ো করে সেখানে থাকা Feed Horn-এ পাঠায়।",
+    html: `<ul><li><b>Yagi-Uda:</b> High gain, directional, used for VHF/UHF TV reception.</li><li><b>Parabolic Dish feeds:</b> Front feed &amp; Cassegrain feed (sub-reflector).</li></ul>` },
+  { id: "n6", tier: "T1", years: "23, 24, 26", title: "6. Optical Fibre System, TIR & Losses",
+    en: "An optical fibre sends data as flashes of light inside a thin glass thread. The inner glass (core) has a higher refractive index than the outer glass (cladding), so light bounces completely inside by Total Internal Reflection instead of escaping. Losses happen from absorption, Rayleigh scattering, bending the cable too tightly, and bad joints/connectors.",
+    bn: "<b>Optical Fibre</b> মানে চুলের মতো সরু কাচের তারের ভেতর দিয়ে আলো হিসেবে ডেটা পাঠানো। ভেতরের কাচ (<b>Core</b>)-এর প্রতিসরাঙ্ক (<code>n1</code>) বাইরের আবরণ (<b>Cladding</b>, <code>n2</code>)-এর চেয়ে বেশি থাকে। ফলে আলো বাইরে না বেরিয়ে ভেতরে বারবার প্রতিফলিত হয়ে চলে — একেই <b>Total Internal Reflection</b> বলে। এতে ডেটা লস খুব কম হয় ও স্পিড অসম্ভব বেশি। লসের কারণ: Absorption, Scattering, Bending ও খারাপ Connector/Splice।",
+    html: `<div class="formula"><div class="math-row"><span>NA = √(n<sub>1</sub><sup>2</sup> − n<sub>2</sub><sup>2</sup>)</span><span style="color:var(--muted); margin:0 8px;">|</span><span>θ<sub>c</sub> = sin<sup>−1</sup>(</span><span class="frac"><span class="num">n<sub>2</sub></span><span class="den">n<sub>1</sub></span></span><span>)</span></div></div>` },
+  { id: "n7", tier: "T1", years: "23, 24, 26", title: "7. Single-Mode vs Multimode Fibre & Copper",
+    en: "Single-mode fibre has a tiny core so light travels in just one straight path — great for very long distances (undersea cables, telecom backbones) with almost zero pulse spreading. Multimode fibre has a wider core allowing many light paths — cheaper LEDs work, good for short campus/building links. Compared to copper wire, fibre is immune to electrical noise, lighter, thinner, and much higher bandwidth.",
+    bn: "<b>Single-Mode Fibre (SMF):</b> ভেতরের কোর খুব সরু, তাই আলো একটাই সোজা পথে যায় — সিগন্যাল ছড়িয়ে পড়ে না (dispersion কম), অনেক দূর পাঠানো যায়। <b>Multimode Fibre (MMF):</b> কোর চওড়া, তাই আলো অনেক পথে যায় — কম দূরত্বের জন্য সস্তা ও ভালো। তামার তারের চেয়ে ফাইবারের সুবিধা: বিশাল ব্যান্ডউইথ, কম লস, ইলেকট্রিক্যাল নয়েজমুক্ত, হালকা ও নিরাপদ।",
+    html: `<ul><li><b>Limitations:</b> Costly splicing/repair, fragile glass, needs light-to-electric converters.</li></ul>` },
+  { id: "n8", tier: "T1", years: "23, 24, 26", title: "8. GSM Architecture & Handoff",
+    en: "When you move in a train while talking on your phone, your call smoothly shifts from one tower to the next — that is Handoff. GSM splits the network into four parts: your Phone + SIM (MS), the Cell Towers & Controllers (BSS: BTS + BSC), the Brain & Databases (NSS: MSC, HLR, VLR, AUC, EIR), and Monitoring (OSS).",
+    bn: "ট্রেনে যেতে যেতে কথা বলার সময় কলটা না কেটে একটা টাওয়ার থেকে পরের টাওয়ারে সরে যাওয়াকেই <b>Handoff</b> বলে। <b>GSM</b> নেটওয়ার্কের ৪টি ভাগ: (১) <b>MS</b> (তোমার ফোন ও SIM), (২) <b>BSS</b> (টাওয়ার BTS ও তার কন্ট্রোলার BSC), (৩) <b>NSS</b> (আসল ব্রেন MSC, স্থায়ী ডেটাবেস HLR, অস্থায়ী ডেটাবেস VLR, সিকিউরিটি AUC, চুরি যাওয়া ফোন ব্লক করার EIR), (৪) <b>OSS</b> (রক্ষণাবেক্ষণ)।",
+    html: `<ul><li><b>Hard handoff:</b> Break-before-make (GSM). <b>Soft handoff:</b> Make-before-break (CDMA/3G).</li></ul>` },
+  { id: "n9", tier: "T1", years: "23, 24, 26", title: "9. WDM, SONET, OFDM & APD Short Notes",
+    en: "WDM sends multiple colors (wavelengths) of light down the same single glass fibre at once to multiply capacity. SONET is a high-speed optical ring standard (OC-1 = 51.84 Mbps) that protects telecom networks from fiber cuts. OFDM splits fast data across many closely-packed subcarriers (used in 4G LTE and Wi-Fi). APD is a super-sensitive photodiode that multiplies each photon into an avalanche of electrons.",
+    bn: "<b>WDM:</b> একই ফাইবারের ভেতর দিয়ে আলাদা আলাদা রঙের (wavelength) আলো একসাথে পাঠিয়ে ক্যাপাসিটি বহু গুণ বাড়ানো হয়। <b>SONET:</b> হাই-স্পিড অপটিক্যাল রিং নেটওয়ার্ক স্ট্যান্ডার্ড (OC-1 = 51.84 Mbps)। <b>OFDM:</b> হাই-স্পিড ডেটাকে অনেকগুলো ছোট সাব-ক্যারিয়ারে ভাগ করে পাঠানো হয় (4G LTE ও Wi-Fi-তে ব্যবহৃত)। <b>APD (Avalanche Photodiode):</b> খুব দুর্বল আলোকেও ভেতরে ইলেকট্রনের ঝড় তৈরি করে বড় সিগন্যাল বানায়।",
+    html: `<ul><li><b>PIN vs APD:</b> PIN is simpler, lower voltage, cheaper. APD has higher sensitivity and internal gain.</li></ul>` },
+  { id: "n10", tier: "T2", years: "23, 24, 26", title: "10. Bluetooth, Wi-Fi, WiMAX, CDMA, UMTS, WLL",
+    en: "Bluetooth connects nearby gadgets (~10 m) in the 2.4 GHz band. Wi-Fi connects rooms/offices (~50–100 m) at high speed. WiMAX covers whole cities (kilometers). CDMA lets everyone share one frequency band using unique secret codes. UMTS is 3G mobile data, and WLL connects homes to the telephone exchange wirelessly instead of laying copper wire.",
+    bn: "<b>Bluetooth:</b> কাছের ডিভাইস (10 m, 2.4 GHz ISM) জুড়ে। <b>Wi-Fi:</b> ঘর/অফিসের হাই-স্পিড ইন্টারনেট। <b>WiMAX:</b> পুরো শহর জুড়ে ব্রডব্যান্ড। <b>CDMA:</b> আলাদা কোড ব্যবহার করে সবাই একসাথে একই ফ্রিকোয়েন্সিতে কথা বলে। <b>UMTS:</b> 3G মোবাইল টেকনোলজি। <b>WLL:</b> তার না বিছিয়ে ওয়্যারলেসভাবে বাড়িতে টেলিফোন লাইন দেওয়া।",
+    html: `<ul><li><b>1G → 4G:</b> 1G (analog voice), 2G (GSM digital), 3G (UMTS video/data), 4G (LTE all-IP, OFDM).</li></ul>` },
+  { id: "n11", tier: "T3", years: "Dec 24 + Jan 26", title: "11. TDMA vs FDMA, Station Keeping & Mobile Handset",
+    en: "In FDMA, each user gets their own separate frequency lane continuously. In TDMA, everyone shares one wider frequency lane by taking quick turns in time slots. Station keeping fires tiny thrusters to stop a satellite drifting out of its box; attitude control keeps its antenna pointed squarely at Earth. Inside a mobile handset, the PLL Frequency Synthesizer creates the exact radio channel frequency.",
+    bn: "<b>FDMA:</b> প্রত্যেককে আলাদা আলাদা ফ্রিকোয়েন্সি রাস্তা দেওয়া হয়। <b>TDMA:</b> সবাই একই ফ্রিকোয়েন্সিতে পালা করে নির্দিষ্ট টাইম স্লটে কথা বলে। <b>Station Keeping:</b> স্যাটেলাইট যাতে কক্ষপথ থেকে সরে না যায়, তার জন্য ছোট থ্রাস্টার দিয়ে ঠিক জায়গায় রাখা। <b>Attitude Control:</b> স্যাটেলাইটের অ্যান্টেনা ঠিক পৃথিবীর দিকে ঘুরিয়ে রাখা। মোবাইলের ভেতরের <b>Frequency Synthesizer</b> সঠিক চ্যানেল ফ্রিকোয়েন্সি তৈরি করে।",
+    html: `<ul><li><b>TDMA advantages:</b> Better efficiency, flexible time slots, easier digital switching.</li></ul>` },
+  { id: "n12", tier: "T3", years: "Teacher Q11–Q15", title: "12. Teacher Specials: AM/FM/PM, Superhet, QAM, PSK/QPSK",
+    en: "AM changes carrier height (noisy), FM changes frequency (very clean for music), PM changes phase. A Superheterodyne receiver converts every incoming station down to one fixed Intermediate Frequency (455 kHz) for easy amplification. QAM combines amplitude and phase to pack 4, 6, or 8 bits per symbol. QPSK sends 2 bits per symbol, doubling speed in the same bandwidth as BPSK.",
+    bn: "<b>AM/FM/PM:</b> AM-এ তরঙ্গের উচ্চতা বদলায় (নয়েজ বেশি), FM-এ ফ্রিকোয়েন্সি বদলায় (মিউজিকের জন্য খুব পরিষ্কার), PM-এ ফেজ বদলায়। <b>Superheterodyne Receiver:</b> যেকোনো স্টেশনকে একটা ফিক্সড ফ্রিকোয়েন্সিতে (IF = 455 kHz) নামিয়ে এনে সহজে বড় করে। <b>QAM:</b> amplitude ও phase দুটো মিলিয়ে প্রতি সিম্বলে ৪, ৬ বা ৮ বিট পাঠায়। <b>QPSK:</b> প্রতি সিম্বলে ২ বিট পাঠায় (BPSK-এর চেয়ে দ্বিগুণ দক্ষ)।",
+    html: `<div class="formula"><div class="math-row"><span>f<sub>si</sub> = f<sub>s</sub> + 2 f<sub>IF</sub></span><span style="color:var(--muted); margin:0 8px;">|</span><span>16-QAM: 4 bits/sym</span></div></div>` }
+];
+
+const BIG_QS = [
+  { id: "b1", tier: "T1", years: "23,24,26", marks: "5-6m", q: "Draw and explain the block diagram of a communication satellite (uplink, downlink, transponder).", en: "Receive antenna → LNA → Mixer/Frequency translator (uplink to lower downlink) → Filter → HPA → Transmit antenna. Also includes TT&C, solar panels, batteries, and attitude control.", bn: "<b>ধাপসমূহ:</b> Receive Antenna → Low Noise Amplifier (LNA) → Mixer (Uplink ফ্রিকোয়েন্সি কমিয়ে Downlink বানায়) → Filter → High Power Amplifier (HPA) → Transmit Antenna। সাথে থাকে Solar Panel, Battery ও TT&C।" },
+  { id: "b2", tier: "T1", years: "23,24,26", marks: "4-6m", q: "Write notes on Geostationary Orbit (GEO), Station Keeping & Attitude Control.", en: "GEO: 35,786 km above equator, 24 h period, looks stationary, 3 satellites cover almost entire Earth (~0.24 s round-trip delay). Station keeping keeps position via thrusters; attitude control keeps antenna aimed at Earth.", bn: "<b>GEO:</b> বিষুবরেখা থেকে 35,786 km ওপরে, ২৪ ঘণ্টায় ১ চক্কর ঘোরে বলে স্থির মনে হয়। মাত্র ৩টি স্যাটেলাইট পুরো পৃথিবী কভার করতে পারে। <b>Station Keeping:</b> থ্রাস্টার দিয়ে সঠিক জায়গায় রাখা। <b>Attitude Control:</b> অ্যান্টেনা পৃথিবীর দিকে রাখা।" },
+  { id: "b3", tier: "T1", years: "23,26", marks: "4+4m", q: "State Kepler's three laws of planetary motion. Define Apogee and Perigee.", en: "1) Elliptical orbit with Earth at one focus. 2) Equal areas swept in equal times (faster near Earth). 3) T² ∝ a³. Apogee = farthest point (slowest). Perigee = closest point (fastest).", bn: "<b>৩ সূত্র:</b> (১) কক্ষপথ ডিম্বাকৃতি, পৃথিবী এক ফোকাসে। (২) সমান সময়ে সমান ক্ষেত্রফল অতিক্রম করে। (৩) T² ∝ a³। <b>Apogee:</b> সবচেয়ে দূরের বিন্দু (গতি কম)। <b>Perigee:</b> সবচেয়ে কাছের বিন্দু (গতি সবচেয়ে বেশি)।" },
+  { id: "b4", tier: "T1", years: "23,24,26", marks: "2+3+3m", q: "What is Doppler effect? Derive the RADAR Range Equation.", en: "Doppler effect: apparent frequency shift when target moves relative to RADAR (fd = 2v·f0/c). Power density at target = Pt·G/(4πR²); reflected power = Pt·G·σ/(4πR²)²; received power Pr = Pt·G²·λ²·σ/[(4π)³R⁴]. Solve for R at Pr = Pmin.", bn: "<b>Doppler Effect:</b> লক্ষ্যবস্তু নড়লে ফিরে আসা তরঙ্গের ফ্রিকোয়েন্সি বদলায় (<code>fd = 2vf₀/c</code>)। সূত্র: <code>R_max = [Pt·G²·λ²·σ / ((4π)³·Pmin)]^(1/4)</code>।" },
+  { id: "b5", tier: "T1", years: "23,24,26", marks: "4-5m", q: "Define antenna terms: Gain, Directivity, Bandwidth, Beamwidth & Radiation Resistance.", en: "Gain (G = ηD): directional power focus including losses. Directivity: focus vs isotropic source. Bandwidth: usable freq range. Beamwidth: angle between half-power (−3 dB) points. Radiation resistance: equivalent R dissipating radiated power.", bn: "<b>Gain:</b> লস বাদ দিয়ে ফোকাসিং ক্ষমতা (G = ηD)। <b>Directivity:</b> আদর্শ উৎস থেকে কত বেশি ফোকাস। <b>Bandwidth:</b> ভালো কাজের ফ্রিকোয়েন্সি রেঞ্জ। <b>Beamwidth:</b> −3 dB পয়েন্টের মাঝের কোণ। <b>Radiation Resistance:</b> যে কাল্পনিক রোধ সমান পাওয়ার রেডিয়েট করে।" },
+  { id: "b6", tier: "T1", years: "23,24,26", marks: "4m", q: "Describe the Yagi-Uda antenna and Parabolic Reflector antenna (with feeds).", en: "Yagi-Uda: Driven folded dipole (~300 Ω) + longer Reflector behind + shorter Directors in front. High gain, used for TV. Parabolic dish: focuses parallel waves onto a feed horn (front feed or Cassegrain feed).", bn: "<b>Yagi-Uda:</b> মাঝে folded dipole (~300 Ω), পেছনে লম্বা Reflector, সামনে ছোট Directors। <b>Parabolic Dish:</b> ছাতার মতো প্যারাবলিক প্রতিফলক, যা সিগন্যালকে ফোকাসে থাকা Feed Horn-এ জড়ো করে।" },
+  { id: "b7", tier: "T1", years: "23,24,26", marks: "6+2m", q: "Draw and explain the optical fibre communication system block diagram and losses.", en: "Info → Transmitter (LED/LASER + driver) → Optical fibre (core + cladding) → Repeater → Receiver (PIN/APD + amp) → Output. Losses: absorption, scattering (Rayleigh), bending, coupling/splicing.", bn: "<b>ধাপসমূহ:</b> তথ্য → ট্রান্সমিটার (LED/LASER) → অপটিক্যাল ফাইবার → রিপিটার → রিসিভার (PIN/APD) → আউটপুট। <b>লসসমূহ:</b> Absorption, Scattering, Bending ও Connector/Splice লস।" },
+  { id: "b8", tier: "T1", years: "23,26", marks: "4-5m", q: "Single-mode vs Multimode fibre & advantages of optical fibre over copper.", en: "SMF: tiny core (~9 µm), 1 light path, minimal dispersion, long haul. MMF: wider core (~50–62.5 µm), many paths, cheaper LEDs, short distance. Advantages over copper: huge bandwidth, low loss, EMI immune, light, secure.", bn: "<b>SMF:</b> সরু কোর, ১টি আলোর পথ, কম ডিসপারশন, লম্বা দূরত্ব। <b>MMF:</b> চওড়া কোর, অনেক পথ, সস্তা, কম দূরত্ব। তামার তারের চেয়ে বেশি ব্যান্ডউইথ, কম লস, নয়েজমুক্ত ও হালকা।" },
+  { id: "b9", tier: "T1", years: "23,24,26", marks: "4+2m", q: "Explain GSM architecture with block diagram and handoff types.", en: "MS (ME + SIM) → BSS (BTS, BSC) → NSS (MSC, HLR, VLR, AUC, EIR) + OSS. Handoff: Hard (break-before-make, GSM), Soft (make-before-break, CDMA/3G), Mobile-Assisted (MAHO).", bn: "<b>GSM অংশ:</b> MS (ফোন+SIM) → BSS (BTS+BSC) → NSS (MSC, HLR, VLR, AUC, EIR) ও OSS। <b>Handoff:</b> Hard (GSM), Soft (CDMA/3G), ও Mobile-Assisted।" },
+  { id: "b10", tier: "T1", years: "23,24,26", marks: "4+4m", q: "Write short notes on WDM, SONET, OFDM & APD.", en: "WDM: multiplexes multiple wavelengths on 1 fibre. SONET: synchronous optical ring (OC-1 = 51.84 Mbps). OFDM: orthogonal subcarriers + cyclic prefix (4G, Wi-Fi). APD: avalanche photodiode with high internal gain.", bn: "<b>WDM:</b> এক ফাইবারে একাধিক রঙের আলো পাঠানো। <b>SONET:</b> সিঙ্ক্রোনাস অপটিক্যাল রিং (OC-1 = 51.84 Mbps)। <b>OFDM:</b> অর্থোগোনাল সাব-ক্যারিয়ার (4G LTE, Wi-Fi)। <b>APD:</b> ইন্টারনাল গেইনযুক্ত সংবেদনশীল ফটোডায়োড।" },
+  { id: "b11", tier: "T2", years: "23,24,26", marks: "4-6m", q: "Explain Bluetooth, Wi-Fi, WiMAX, CDMA, UMTS & WLL.", en: "Bluetooth: 2.4 GHz short-range PAN. Wi-Fi: 802.11 LAN. WiMAX: city-wide wireless broadband. CDMA: code-based spread spectrum. UMTS: 3G standard. WLL: wireless local loop replacing copper landline.", bn: "<b>Bluetooth:</b> 2.4 GHz কাছের কানেকশন। <b>Wi-Fi:</b> ঘর/অফিস LAN। <b>WiMAX:</b> শহর জুড়ে ওয়্যারলেস ব্রডব্যান্ড। <b>CDMA:</b> কোড স্প্রেড স্পেকট্রাম। <b>UMTS:</b> 3G স্ট্যান্ডার্ড। <b>WLL:</b> তারহীন লোকাল লুপ।" },
+  { id: "b12", tier: "T2", years: "Dec 24 Q8", marks: "3+3m", q: "Working principle of LASER & PIN vs Avalanche Photodiode (APD).", en: "LASER works by stimulated emission with optical cavity giving coherent narrow beam. PIN is simple, low voltage, lower sensitivity. APD uses high reverse bias avalanche multiplication for higher gain and sensitivity.", bn: "<b>LASER:</b> Stimulated emission দিয়ে সরু ও কোহেরেন্ট আলো তৈরি করে। <b>PIN vs APD:</b> PIN সহজ ও সস্তা; APD হাই রিভার্স বায়াসে অ্যাভাল্যাঞ্চ গেইন দিয়ে খুব দুর্বল আলোও ধরতে পারে।" },
+  { id: "b13", tier: "T3", years: "Jan 26 Q3b", marks: "4m", q: "Write down the differences between TDMA and FDMA.", en: "FDMA divides bandwidth into frequency channels; needs guard bands; continuous transmission. TDMA shares one channel via time slots; needs guard time & sync; bursty digital transmission.", bn: "<b>FDMA:</b> ফ্রিকোয়েন্সি ভাগ করে, গার্ড ব্যান্ড লাগে। <b>TDMA:</b> সময় (time slot) ভাগ করে, গার্ড টাইম ও সিঙ্ক্রোনাইজেশন লাগে — ডিজিটাল ও বেশি দক্ষ।" },
+  { id: "b14", tier: "T3", years: "24,26", marks: "4m", q: "Draw and explain mobile handset unit & frequency synthesizer.", en: "Antenna → Duplexer → RF/IF Receiver & Transmitter + Logic/Control unit + Audio/Display + PLL Frequency Synthesizer (locks onto assigned channel frequency).", bn: "মোবাইলের মূল অংশ: Antenna, Duplexer, Transmitter, Receiver, Logic & Control unit এবং <b>Frequency Synthesizer (PLL)</b> যা সঠিক চ্যানেলের ফ্রিকোয়েন্সি তৈরি করে।" },
+  { id: "b15", tier: "T3", years: "24,26", marks: "3-5m", q: "Basic cellular system block diagram & 1G to 4G overview.", en: "MS → BS → MSC → PSTN. 1G: analog AMPS. 2G: GSM digital. 3G: UMTS data/video. 4G: LTE all-IP, OFDM, high-speed broadband.", bn: "<b>Cellular Block:</b> Mobile Station → Base Station → MSC → PSTN। 1G (অ্যানালগ), 2G (GSM ডিজিটাল), 3G (UMTS ভিডিও/ডেটা), 4G (LTE অল-IP, OFDM)।" },
+  { id: "b16", tier: "T3", years: "Dec 24 Q9", marks: "4m", q: "Short notes on PPI display, Coupler & Connector.", en: "PPI (Plan Position Indicator): polar radar map showing target angle and distance. Coupler splits/combines light across fibres; Connector joins/disconnects fibre ends cleanly.", bn: "<b>PPI:</b> রাডারের গোল স্ক্রিন যা দিক ও দূরত্ব দেখায়। <b>Coupler:</b> আলোকে ভাগ বা একত্র করে। <b>Connector:</b> দুটো ফাইবারকে সহজে জোড়ে ও খোলে।" },
+  { id: "b17", tier: "T3", years: "Teacher Q11–12", marks: "8m", q: "Compare AM, FM, PM & explain Superheterodyne Receiver.", en: "FM beats AM for hi-fi audio due to noise immunity & wider bandwidth. Superhet converts every station to fixed IF (455 kHz) using RF amp → Mixer + Local Oscillator → IF amp → Detector → AF amp.", bn: "<b>AM/FM/PM:</b> ভালো সাউন্ড ও কম নয়েজের জন্য FM সেরা। <b>Superhet:</b> সব স্টেশনকে ফিক্সড IF (455 kHz)-এ নামিয়ে পরিষ্কার ও শক্তিশালী অডিও দেয়।" },
+  { id: "b18", tier: "T3", years: "Teacher Q13,15", marks: "8m", q: "Explain QAM & compare ASK, FSK, PSK, QPSK.", en: "QAM varies both amplitude & phase (16-QAM = 4 bits/symbol). ASK varies amplitude, FSK frequency, PSK phase (0/180°), QPSK 4 phases (2 bits/symbol, 2× bandwidth efficiency of BPSK).", bn: "<b>QAM:</b> amplitude + phase মিলিয়ে বেশি ডেটা পাঠায় (16-QAM = 4 bits/symbol)। <b>QPSK:</b> ৪টি ফেজ ব্যবহার করে BPSK-এর দ্বিগুণ ডেটা পাঠায় একই ব্যান্ডউইথে।" },
+  { id: "num1", tier: "NUM", years: "Dec 24 & Jan 26", marks: "3m", q: "RADAR: 6 GHz, G=500, Pt=3 kW, Pmin=10⁻¹² W, σ=9 m². Find Rmax.", en: "λ = 0.05 m. R⁴ = (3000×500²×0.05²×9)/((4π)³×10⁻¹²) = 8.504×10¹⁵ → R = 9.60 km.", bn: "λ = 0.05 m। R⁴ = 8.504×10¹⁵ → দুবার √ করলে পাওয়া যায় <b>R = 9.60 km</b>।" },
+  { id: "num2", tier: "NUM", years: "Jan 26 Q7c", marks: "3m", q: "Antenna: Rr=72 Ω, RL=8 Ω, G=16. Find efficiency & directivity.", en: "η = 72/80 = 0.9 (90%). D = 16/0.9 = 17.78.", bn: "η = 72/80 = <b>90%</b>। D = 16/0.9 = <b>17.78</b>।" },
+  { id: "num3", tier: "NUM", years: "Dec 24 Q7a", marks: "3m", q: "Antenna: Rr=50 Ω, RL=25 Ω, G=20. Find efficiency & directivity.", en: "η = 50/75 = 66.7%. D = 20/0.667 = 30.", bn: "η = 50/75 = <b>66.7%</b>। D = 20/0.667 = <b>30</b>।" },
+  { id: "num4", tier: "NUM", years: "Jan 26 Q8b", marks: "3m", q: "Fibre NA: n1=1.47, n2=1.0.", en: "NA = √(1.47² − 1.0²) = √1.1609 = 1.077.", bn: "NA = √(2.1609 − 1) = <b>1.077</b>।" },
+  { id: "num5", tier: "NUM", years: "Dec 24 Q8a", marks: "2m", q: "Critical angle θc for n1=1.4, n2=1.36 & NA for n1=1.6, n2=1.5.", en: "θc = sin⁻¹(1.36/1.4) = 76.26°. NA = √(2.56−2.25) = 0.557.", bn: "θc = sin⁻¹(1.36/1.4) = <b>76.26°</b>। NA = <b>0.557</b>।" },
+  { id: "num6", tier: "NUM", years: "Jan 26 Q5c", marks: "3m", q: "20 MHz spectrum, 25 kHz simplex, N=4. Find duplex channels & per cell.", en: "Duplex = 50 kHz. Total = 20000/50 = 400. Per cell = 400/4 = 100.", bn: "Duplex = 50 kHz। মোট = <b>400</b> চ্যানেল। প্রতি সেলে = 400/4 = <b>100</b>।" },
+  { id: "num7", tier: "NUM", years: "Dec 24 MCQ", marks: "2m", q: "RADAR peak power raised 16×: how does max range change?", en: "R ∝ Pt^(1/4) → 16^(1/4) = 2× range.", bn: "16^(1/4) = <b>2 গুণ</b> রেঞ্জ বাড়বে।" },
+  { id: "num8", tier: "NUM", years: "Teacher Q14", marks: "4m", q: "Fibre: 20 km, 0.25 dB/km, 2×0.5 dB connectors, Pin=5 mW.", en: "Total loss = 5 + 1 = 6 dB. Pout = 5×10⁻⁰·⁶ = 1.26 mW.", bn: "মোট লস = <b>6 dB</b>। আউটপুট পাওয়ার = <b>1.26 mW</b>।" }
+];
+
+const BIG_DIAGRAMS = {
+  b1: { cap: "Communication Satellite Transponder (Uplink → LNA → Mixer → Filter → HPA → Downlink)", svg: `<svg viewBox="0 0 380 80" width="100%" xmlns="http://www.w3.org/2000/svg"><text x="20" y="42" font-size="7.8" font-weight="800" text-anchor="middle">Uplink</text><line x1="38" y1="39" x2="54" y2="39" stroke="#141413" stroke-width="1.5"/><rect x="54" y="23" width="54" height="32" rx="4" fill="#e6f0f0" stroke="#0f5c5c" stroke-width="1.4"/><text x="81" y="42" font-size="8" font-weight="800" text-anchor="middle">LNA</text><line x1="108" y1="39" x2="122" y2="39" stroke="#141413" stroke-width="1.5"/><rect x="122" y="23" width="68" height="32" rx="4" fill="#fbf3e4" stroke="#92400e" stroke-width="1.4"/><text x="156" y="42" font-size="7.6" font-weight="800" text-anchor="middle">Mixer (LO)</text><line x1="190" y1="39" x2="204" y2="39" stroke="#141413" stroke-width="1.5"/><rect x="204" y="23" width="52" height="32" rx="4" fill="#f0efeb" stroke="#5c5953" stroke-width="1.4"/><text x="230" y="42" font-size="7.8" font-weight="800" text-anchor="middle">BPF</text><line x1="256" y1="39" x2="270" y2="39" stroke="#141413" stroke-width="1.5"/><rect x="270" y="23" width="54" height="32" rx="4" fill="#eaf5ee" stroke="#166534" stroke-width="1.4"/><text x="297" y="42" font-size="8" font-weight="800" text-anchor="middle">HPA</text><line x1="324" y1="39" x2="340" y2="39" stroke="#141413" stroke-width="1.5"/><text x="358" y="42" font-size="7.2" font-weight="800" fill="#991b1b" text-anchor="middle">Down</text></svg>` },
+  b6: { cap: "Yagi-Uda Antenna: longer Reflector behind, folded dipole Driven Element in middle, shorter Directors in front.", svg: `<svg viewBox="0 0 320 120" width="280" xmlns="http://www.w3.org/2000/svg"><line x1="24" y1="60" x2="296" y2="60" stroke="#141413" stroke-width="2.2"/><line x1="56" y1="16" x2="56" y2="104" stroke="#991b1b" stroke-width="3"/><text x="56" y="116" font-size="8" font-weight="800" fill="#991b1b" text-anchor="middle">Reflector</text><rect x="108" y="24" width="12" height="72" rx="5" fill="none" stroke="#0f5c5c" stroke-width="2.6"/><text x="114" y="116" font-size="8" font-weight="800" fill="#0f5c5c" text-anchor="middle">Driven</text><line x1="172" y1="30" x2="172" y2="90" stroke="#166534" stroke-width="2.6"/><line x1="224" y1="33" x2="224" y2="87" stroke="#166534" stroke-width="2.6"/><line x1="274" y1="36" x2="274" y2="84" stroke="#166534" stroke-width="2.6"/><text x="224" y="116" font-size="8" font-weight="800" fill="#166534" text-anchor="middle">Directors → Beam</text></svg>` },
+  b7: { cap: "Optical Fibre Communication System: Transmitter (LED/LASER) → Fibre → Repeater → Receiver (PIN/APD).", svg: `<svg viewBox="0 0 380 68" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="18" width="70" height="32" rx="4" fill="#fbf3e4" stroke="#92400e" stroke-width="1.4"/><text x="41" y="37" font-size="7.5" font-weight="800" text-anchor="middle">LED/LASER</text><line x1="76" y1="34" x2="96" y2="34" stroke="#141413" stroke-width="1.5"/><rect x="96" y="22" width="102" height="24" rx="12" fill="#e6f0f0" stroke="#0f5c5c" stroke-width="1.5"/><text x="147" y="37" font-size="7.5" font-weight="800" fill="#0f5c5c" text-anchor="middle">Optical Fibre (TIR)</text><line x1="198" y1="34" x2="216" y2="34" stroke="#141413" stroke-width="1.5"/><rect x="216" y="18" width="58" height="32" rx="4" fill="#f0efeb" stroke="#5c5953" stroke-width="1.4"/><text x="245" y="37" font-size="7.3" font-weight="800" text-anchor="middle">Repeater</text><line x1="274" y1="34" x2="292" y2="34" stroke="#141413" stroke-width="1.5"/><rect x="292" y="18" width="80" height="32" rx="4" fill="#eaf5ee" stroke="#166534" stroke-width="1.4"/><text x="332" y="37" font-size="7.5" font-weight="800" text-anchor="middle">PIN / APD</text></svg>` },
+  b9: { cap: "GSM Architecture: MS → BSS (BTS + BSC) → NSS (MSC, HLR, VLR, AUC, EIR) + OSS.", svg: `<svg viewBox="0 0 380 84" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="20" width="56" height="34" rx="4" fill="#eaf5ee" stroke="#166534" stroke-width="1.4"/><text x="34" y="40" font-size="8" font-weight="800" text-anchor="middle">MS+SIM</text><line x1="62" y1="37" x2="80" y2="37" stroke="#141413" stroke-width="1.5"/><rect x="80" y="14" width="90" height="46" rx="4" fill="#e6f0f0" stroke="#0f5c5c" stroke-width="1.5"/><text x="125" y="32" font-size="8" font-weight="800" fill="#0f5c5c" text-anchor="middle">BSS</text><text x="125" y="47" font-size="7.2" text-anchor="middle">BTS + BSC</text><line x1="170" y1="37" x2="188" y2="37" stroke="#141413" stroke-width="1.5"/><rect x="188" y="8" width="130" height="58" rx="4" fill="#fbf3e4" stroke="#92400e" stroke-width="1.5"/><text x="253" y="25" font-size="8" font-weight="800" fill="#92400e" text-anchor="middle">NSS</text><text x="253" y="40" font-size="7.2" font-weight="700" text-anchor="middle">MSC · HLR · VLR</text><text x="253" y="54" font-size="7.2" font-weight="700" text-anchor="middle">AUC · EIR</text><line x1="318" y1="37" x2="332" y2="37" stroke="#141413" stroke-width="1.5"/><rect x="332" y="20" width="42" height="34" rx="4" fill="#f0efeb" stroke="#5c5953" stroke-width="1.4"/><text x="353" y="40" font-size="7.5" font-weight="800" text-anchor="middle">OSS</text></svg>` }
+};
+
+// 3 Live Interactive Simulations (Optical Fibre TIR, RADAR Echo Range, GEO vs LEO Orbit)
+const ACTIVE_SIMS = {};
+function stopSim(id) { if (ACTIVE_SIMS[id]) { cancelAnimationFrame(ACTIVE_SIMS[id]); delete ACTIVE_SIMS[id]; } }
+function stopAllSims() { Object.keys(ACTIVE_SIMS).forEach(stopSim); }
+
+const SIMS = {
+  b7(box) {
+    stopSim("b7");
+    let angle = 80;
+    box.innerHTML = `<div class="sim-stage"><svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg">
+      <rect x="16" y="14" width="328" height="22" fill="#f0efeb"/><rect x="16" y="84" width="328" height="22" fill="#f0efeb"/>
+      <rect x="16" y="36" width="328" height="48" fill="#e6f0f0" stroke="#0f5c5c" stroke-width="1.5"/>
+      <text x="28" y="30" font-size="8" font-weight="700" fill="#5c5953">Cladding n2 = 1.36</text>
+      <text x="28" y="100" font-size="8" font-weight="700" fill="#5c5953">Cladding n2 = 1.36</text>
+      <text x="280" y="64" font-size="8" font-weight="700" fill="#0f5c5c">Core n1 = 1.40</text>
+      <path id="tir-ray" d="" fill="none" stroke="#991b1b" stroke-width="2.6"/>
+    </svg></div>
+    <div class="sim-readout"><div class="sim-metric"><small>Incidence θ</small><b id="tir-a">80°</b></div><div class="sim-metric"><small>Critical θ<sub>c</sub></small><b>76.26°</b></div><div class="sim-metric"><small>Result</small><b id="tir-res">TIR (Trapped!)</b></div></div>
+    <div class="sim-slider-row"><label>Ray Angle θ</label><input type="range" id="tir-s" min="45" max="88" value="80"><span id="tir-sl">80°</span></div>
+    <div class="sim-caption">Drag angle below <b>76.26°</b> to watch the light escape into cladding! Above 76.26°, Total Internal Reflection keeps light trapped inside the core.</div>`;
+    const draw = () => {
+      const ok = angle >= 76.26;
+      const slope = Math.tan((90 - angle) * Math.PI / 180) * 1.4 + 0.15;
+      const x1 = 16 + 24 / slope;
+      const path = ok
+        ? `M 16,60 L ${x1},36 L ${x1 + 48 / slope},84 L ${x1 + 96 / slope},36 L 344,60`
+        : `M 16,60 L ${x1},36 L ${x1 + 45},14`;
+      box.querySelector("#tir-ray").setAttribute("d", path);
+      box.querySelector("#tir-ray").setAttribute("stroke", ok ? "#166534" : "#991b1b");
+      box.querySelector("#tir-a").textContent = angle + "°";
+      box.querySelector("#tir-sl").textContent = angle + "°";
+      const r = box.querySelector("#tir-res");
+      r.textContent = ok ? "TIR (Trapped!)" : "LIGHT LOST!";
+      r.style.color = ok ? "#166534" : "#991b1b";
+    };
+    box.querySelector("#tir-s").oninput = (e) => { angle = Number(e.target.value); draw(); };
+    draw();
+  },
+  b4(box) {
+    stopSim("b4");
+    let echoUs = 200, t = 0;
+    box.innerHTML = `<div class="sim-stage"><svg viewBox="0 0 360 88" xmlns="http://www.w3.org/2000/svg">
+      <rect x="14" y="30" width="38" height="30" rx="4" fill="#0f5c5c"/><text x="33" y="49" font-size="8" font-weight="800" fill="#fff" text-anchor="middle">RADAR</text>
+      <line x1="52" y1="45" x2="340" y2="45" stroke="#dfddd6" stroke-width="2" stroke-dasharray="4,4"/>
+      <circle id="rad-p" cx="56" cy="45" r="6" fill="#991b1b"/>
+      <rect id="rad-tgt" x="240" y="28" width="28" height="34" rx="4" fill="#fbf3e4" stroke="#92400e" stroke-width="1.6"/>
+      <text id="rad-tt" x="254" y="49" font-size="7.5" font-weight="800" text-anchor="middle">Jet</text>
+      <text id="rad-lab" x="180" y="18" font-size="9" font-weight="800" fill="#0f5c5c" text-anchor="middle">Range R = 30.0 km</text>
+    </svg></div>
+    <div class="sim-readout"><div class="sim-metric"><small>Echo Time t</small><b id="rad-t">200 µs</b></div><div class="sim-metric"><small>Range R = ct/2</small><b id="rad-r">30.0 km</b></div></div>
+    <div class="sim-slider-row"><label>Echo Time</label><input type="range" id="rad-s" min="40" max="400" step="10" value="200"><span id="rad-sl">200 µs</span></div>`;
+    const sync = () => {
+      const rKm = (3e8 * echoUs * 1e-6) / 2000;
+      box.querySelector("#rad-t").textContent = echoUs + " µs";
+      box.querySelector("#rad-sl").textContent = echoUs + " µs";
+      box.querySelector("#rad-r").textContent = rKm.toFixed(1) + " km";
+      box.querySelector("#rad-lab").textContent = "Range R = " + rKm.toFixed(1) + " km";
+      const tx = 95 + ((echoUs - 40) / 360) * 215;
+      box.querySelector("#rad-tgt").setAttribute("x", tx);
+      box.querySelector("#rad-tt").setAttribute("x", tx + 14);
+      return tx;
+    };
+    box.querySelector("#rad-s").oninput = (e) => { echoUs = Number(e.target.value); sync(); };
+    function tick() {
+      const tx = sync();
+      t = (t + 0.015) % 2;
+      const pos = t < 1 ? (52 + t * (tx - 52)) : (tx - (t - 1) * (tx - 52));
+      const p = box.querySelector("#rad-p");
+      p.setAttribute("cx", pos);
+      p.setAttribute("fill", t < 1 ? "#0f5c5c" : "#991b1b");
+      ACTIVE_SIMS.b4 = requestAnimationFrame(tick);
+    }
+    tick();
+  },
+  b2(box) {
+    stopSim("b2");
+    let ang = 0;
+    box.innerHTML = `<div class="sim-stage"><svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="180" cy="75" r="22" fill="#0f5c5c"/><text x="180" y="79" font-size="8.5" font-weight="800" fill="#fff" text-anchor="middle">Earth</text>
+      <circle cx="180" cy="75" r="40" fill="none" stroke="#991b1b" stroke-width="1.2" stroke-dasharray="3,3"/>
+      <circle cx="180" cy="75" r="64" fill="none" stroke="#166534" stroke-width="1.4" stroke-dasharray="4,3"/>
+      <circle id="sat-leo" cx="220" cy="75" r="4.5" fill="#991b1b"/>
+      <circle id="sat-geo" cx="244" cy="75" r="5.5" fill="#166534"/>
+      <text x="18" y="20" font-size="8" font-weight="800" fill="#991b1b">● LEO (fast, ~90 min)</text>
+      <text x="18" y="34" font-size="8" font-weight="800" fill="#166534">● GEO (35,786 km, 24 h)</text>
+    </svg></div>
+    <div class="sim-caption">Watch how close <b>LEO</b> orbits race around Earth while <b>GEO</b> matches Earth's 24-hour spin so it stays over the same spot!</div>`;
+    function tick() {
+      ang += 0.012;
+      box.querySelector("#sat-leo").setAttribute("cx", 180 + Math.cos(ang * 3.5) * 40);
+      box.querySelector("#sat-leo").setAttribute("cy", 75 + Math.sin(ang * 3.5) * 40);
+      box.querySelector("#sat-geo").setAttribute("cx", 180 + Math.cos(ang) * 64);
+      box.querySelector("#sat-geo").setAttribute("cy", 75 + Math.sin(ang) * 64);
+      ACTIVE_SIMS.b2 = requestAnimationFrame(tick);
+    }
+    tick();
+  }
+};
+
+// State & persistence
+const STORE = "acs_hub_v1";
+const state = JSON.parse(localStorage.getItem(STORE) || "{}");
+state.pyq = state.pyq || {};
+state.pred = state.pred || {};
+state.big = state.big || {};
+state.lang = state.lang || "bn";
+const save = () => localStorage.setItem(STORE, JSON.stringify(state));
+
+let activeQuizSet = "pyq";
+let quizOrders = { pyq: PYQ_MCQS.map((_, i) => i), pred: PRED_MCQS.map((_, i) => i) };
+let learnFilter = "all", bigFilter = "all", mockMcqs = [], timerSec = 150 * 60, timerId = null;
+
+function syncLangBtn() { document.getElementById("langBtn").textContent = state.lang === "bn" ? "EN" : "বাংলা"; }
+document.getElementById("langBtn").onclick = () => { state.lang = state.lang === "bn" ? "en" : "bn"; save(); syncLangBtn(); renderLearn(); renderBig(); };
+syncLangBtn();
+
+const applyTheme = (dark) => {
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  document.getElementById("metaTheme").setAttribute("content", dark ? "#0f1113" : "#f7f7f5");
+  document.getElementById("themeIcon").innerHTML = dark
+    ? `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>`
+    : `<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>`;
+};
+applyTheme(localStorage.getItem("acs_theme") === "dark");
+document.getElementById("themeBtn").onclick = () => {
+  const next = document.documentElement.getAttribute("data-theme") !== "dark";
+  localStorage.setItem("acs_theme", next ? "dark" : "light");
+  applyTheme(next);
+};
+
+function switchTab(tab) {
+  stopAllSims();
+  document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.getElementById("panel-" + tab).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+function gptUrl(text) {
+  return "https://chatgpt.com/?q=" + encodeURIComponent(`I am preparing for WBSCTVESD 5th Sem ETCE Diploma Advance Communication System (ETCE/DACS/S5). Explain in very simple words, step by step with a real-life example and exam points:\n\n${text}`);
+}
+function tierTag(t) {
+  if (t === "T1") return `<span class="tag tag-t1">Tier 1</span>`;
+  if (t === "T2") return `<span class="tag tag-t2">Tier 2</span>`;
+  if (t === "T3") return `<span class="tag tag-t3">Tier 3</span>`;
+  return `<span class="tag tag-ok">Numerical</span>`;
+}
+function updateStats() {
+  const pOk = PYQ_MCQS.filter(q => state.pyq[q.id] === q.ans).length;
+  const rOk = PRED_MCQS.filter(q => state.pred[q.id] === q.ans).length;
+  const bOk = BIG_QS.filter(q => state.big[q.id] === "ok").length;
+  document.getElementById("mPyq").textContent = `${pOk}/${PYQ_MCQS.length}`;
+  document.getElementById("mPred").textContent = `${rOk}/${PRED_MCQS.length}`;
+  document.getElementById("mBig").textContent = `${bOk}/${BIG_QS.length}`;
+  document.getElementById("globalPct").textContent = `${Math.round(((pOk + rOk + bOk) / (PYQ_MCQS.length + PRED_MCQS.length + BIG_QS.length)) * 100)}%`;
+  const items = activeQuizSet === "pyq" ? PYQ_MCQS : PRED_MCQS;
+  const store = activeQuizSet === "pyq" ? state.pyq : state.pred;
+  document.getElementById("quizScoreLine").textContent = `${items.filter(q => store[q.id] === q.ans).length} correct · ${Object.keys(store).length} answered`;
+  document.getElementById("quizTotalLine").textContent = `${items.length} total`;
+  document.getElementById("quizBar").style.width = `${(Object.keys(store).length / items.length) * 100}%`;
+}
+
+function renderLearn() {
+  const q = document.getElementById("learnSearch").value.trim().toLowerCase();
+  const list = NOTES.filter(n => (learnFilter === "all" || n.tier === learnFilter) && (!q || (n.title + n.en + n.bn + n.html).toLowerCase().includes(q)));
+  const el = document.getElementById("learnList");
+  if (!list.length) { el.innerHTML = `<div class="empty-state">No topics match "${q}".</div>`; return; }
+  el.innerHTML = list.map(n => `
+    <article class="item">
+      <div class="item-top"><h3>${n.title}</h3>${tierTag(n.tier)}</div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">Asked: ${n.years}</div>
+      <div class="analogy"><b>${state.lang === "bn" ? "সহজ ব্যাখ্যা:" : "Simple idea:"}</b> ${state.lang === "bn" ? n.bn : n.en}</div>
+      ${n.html}
+      <div class="btn-row"><a class="gpt-link" href="${gptUrl(n.title)}" target="_blank" rel="noopener noreferrer">${state.lang === "bn" ? "ChatGPT-তে আরও বোঝো" : "Ask ChatGPT"}</a></div>
+    </article>`).join("");
+}
+document.getElementById("learnSearch").oninput = renderLearn;
+document.querySelectorAll("#learnChips .chip").forEach(c => c.onclick = () => {
+  document.querySelectorAll("#learnChips .chip").forEach(x => x.classList.remove("active"));
+  c.classList.add("active"); learnFilter = c.dataset.ef; renderLearn();
+});
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function renderQuiz(onlyWrong = false) {
+  const items = activeQuizSet === "pyq" ? PYQ_MCQS : PRED_MCQS;
+  const order = quizOrders[activeQuizSet];
+  const store = activeQuizSet === "pyq" ? state.pyq : state.pred;
+  const subset = order.map(i => items[i]).filter(it => !onlyWrong || (store[it.id] !== undefined && store[it.id] !== it.ans));
+  const el = document.getElementById("quizList");
+  if (onlyWrong && !subset.length) { el.innerHTML = `<div class="empty-state">No wrong answers to retry.<br><button class="btn" style="margin-top:8px;" onclick="renderQuiz(false)">Show all</button></div>`; return; }
+  el.innerHTML = subset.map((it, idx) => {
+    const chosen = store[it.id], done = chosen !== undefined;
+    return `<div class="item">
+      <div class="item-top"><span class="tag">${idx + 1} · ${it.year}</span>${done ? (chosen === it.ans ? `<span class="tag tag-ok">Correct</span>` : `<span class="tag tag-t1">Wrong</span>`) : ""}</div>
+      <div class="quiz-q">${it.q}</div>
+      <div class="opts">${it.opts.map((o, oi) => `<button class="opt ${done ? (oi === it.ans ? "correct" : (oi === chosen ? "wrong" : "")) : ""}" type="button" data-qid="${it.id}" data-oi="${oi}" ${done ? "disabled" : ""}>(${String.fromCharCode(97 + oi)}) ${o}</button>`).join("")}</div>
+      <div class="reason ${done ? "show" : ""}">
+        ${done && document.getElementById("hideReasonToggle")?.checked ? `<button class="btn" type="button" style="min-height:34px; font-size:13px;" onclick="this.nextElementSibling.classList.toggle('hidden'); this.remove();">Reveal 1-line reason</button><div class="hidden"><b>1-line reason:</b> ${it.reason}</div>` : `<div><b>1-line reason:</b> ${it.reason}</div>`}
+        <a class="gpt-link" href="${gptUrl(`MCQ: ${it.q} Correct: ${it.opts[it.ans]}. Explain why other options are wrong too.`)}" target="_blank" rel="noopener noreferrer">Ask ChatGPT</a>
+      </div>
+    </div>`;
+  }).join("");
+  el.querySelectorAll(".opt").forEach(btn => btn.onclick = () => { store[Number(btn.dataset.qid)] = Number(btn.dataset.oi); save(); updateStats(); renderQuiz(onlyWrong); });
+  updateStats();
+}
+document.querySelectorAll("[data-qset]").forEach(btn => btn.onclick = () => {
+  document.querySelectorAll("[data-qset]").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected", "false"); });
+  btn.classList.add("active"); btn.setAttribute("aria-selected", "true"); activeQuizSet = btn.dataset.qset; renderQuiz(false);
+});
+document.getElementById("quizShuffleBtn").onclick = () => { shuffle(quizOrders[activeQuizSet]); renderQuiz(false); };
+document.getElementById("quizWrongBtn").onclick = () => renderQuiz(true);
+document.getElementById("quizResetBtn").onclick = () => {
+  if (activeQuizSet === "pyq") { state.pyq = {}; quizOrders.pyq = PYQ_MCQS.map((_, i) => i); }
+  else { state.pred = {}; quizOrders.pred = PRED_MCQS.map((_, i) => i); }
+  save(); renderQuiz(false);
+};
+document.getElementById("hideReasonToggle").onchange = () => renderQuiz(false);
+
+function renderBig() {
+  const q = document.getElementById("bigSearch").value.trim().toLowerCase();
+  const list = BIG_QS.filter(b => {
+    const okF = bigFilter === "all" || (bigFilter === "REVISE" ? state.big[b.id] === "revise" : b.tier === bigFilter);
+    return okF && (!q || (b.q + b.en + b.bn).toLowerCase().includes(q));
+  });
+  const el = document.getElementById("bigList");
+  if (!list.length) { el.innerHTML = `<div class="empty-state">No matching questions.</div>`; return; }
+  el.innerHTML = list.map(b => {
+    const st = state.big[b.id];
+    const stCls = st === "ok" ? "item-state-ok" : (st === "revise" ? "item-state-revise" : "");
+    return `<div class="item ${stCls}">
+      <button class="acc-trigger" type="button" aria-expanded="false" data-acc="${b.id}">
+        <div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:5px;">${tierTag(b.tier)} <span class="tag">${b.years} · ${b.marks}</span>${st === "ok" ? `<span class="tag tag-ok">Done</span>` : (st === "revise" ? `<span class="tag tag-t2">Revise</span>` : "")}</div>
+          <div style="font-size:16px; font-weight:700; line-height:1.38;">${b.q}</div>
+        </div>
+        <span class="acc-chev">Show</span>
+      </button>
+      <div class="acc-body" id="acc-${b.id}">
+        ${BIG_DIAGRAMS[b.id] ? `<div class="svg-box">${BIG_DIAGRAMS[b.id].svg}<div style="font-size:12px; color:#5c5953; font-weight:600; margin-top:4px; text-align:left;">${BIG_DIAGRAMS[b.id].cap}</div></div>` : ""}
+        ${SIMS[b.id] ? `<button class="sim-toggle-btn" type="button" data-sim-toggle="${b.id}">▶ Run Live Simulation</button><div class="sim-box" id="sim-${b.id}"></div>` : ""}
+        <p style="margin-top:0;">${state.lang === "bn" ? b.bn : b.en}</p>
+        <div class="btn-row">
+          <button class="btn btn-ok" type="button" data-mark="${b.id}" data-val="ok">Got it</button>
+          <button class="btn btn-warn" type="button" data-mark="${b.id}" data-val="revise">Revise later</button>
+          <a class="gpt-link" style="margin-top:0;" href="${gptUrl(b.q)}" target="_blank" rel="noopener noreferrer">Ask ChatGPT</a>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+  el.querySelectorAll("[data-acc]").forEach(btn => btn.onclick = () => {
+    const body = document.getElementById("acc-" + btn.dataset.acc);
+    const open = body.classList.toggle("open");
+    btn.setAttribute("aria-expanded", String(open));
+    btn.querySelector(".acc-chev").textContent = open ? "Hide" : "Show";
+    if (!open) stopSim(btn.dataset.acc);
+  });
+  el.querySelectorAll("[data-sim-toggle]").forEach(btn => btn.onclick = () => {
+    const id = btn.dataset.simToggle, box = document.getElementById("sim-" + id);
+    const opening = !box.classList.contains("open");
+    box.classList.toggle("open", opening);
+    btn.textContent = opening ? "■ Close Simulation" : "▶ Run Live Simulation";
+    if (opening && SIMS[id]) SIMS[id](box); else stopSim(id);
+  });
+  el.querySelectorAll("[data-mark]").forEach(btn => btn.onclick = () => { state.big[btn.dataset.mark] = btn.dataset.val; save(); updateStats(); renderBig(); });
+}
+document.getElementById("bigSearch").oninput = renderBig;
+document.querySelectorAll("#bigChips .chip").forEach(c => c.onclick = () => {
+  document.querySelectorAll("#bigChips .chip").forEach(x => x.classList.remove("active"));
+  c.classList.add("active"); bigFilter = c.dataset.bf; renderBig();
+});
+
+// Mock exam
+const fmt = (s) => `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+function stopTimer() { clearInterval(timerId); timerId = null; document.getElementById("timerToggleBtn").textContent = "Start"; }
+document.getElementById("timerToggleBtn").onclick = () => {
+  if (timerId) { stopTimer(); return; }
+  document.getElementById("timerToggleBtn").textContent = "Pause";
+  timerId = setInterval(() => { if (timerSec > 0) timerSec--; document.getElementById("mockTimer").textContent = fmt(timerSec); if (timerSec === 0) { stopTimer(); document.getElementById("mockCheckBtn").click(); } }, 1000);
+};
+document.getElementById("timerDrillBtn").onclick = () => { stopTimer(); timerSec = 30 * 60; document.getElementById("mockTimer").textContent = fmt(timerSec); document.getElementById("timerToggleBtn").click(); };
+function buildMock() {
+  stopTimer(); timerSec = 150 * 60; document.getElementById("mockTimer").textContent = fmt(timerSec);
+  document.getElementById("mockScoreCard").classList.add("hidden");
+  mockMcqs = shuffle([...PYQ_MCQS, ...PRED_MCQS]).slice(0, 15);
+  const bigs = shuffle([...BIG_QS]).slice(0, 9);
+  document.getElementById("mockArea").innerHTML = `
+    <div class="item"><h3>Group A: Answer any 10 MCQs (20 marks)</h3>
+      ${mockMcqs.map((m, i) => `<div style="border-top:1px solid var(--line); padding:10px 0;"><div style="font-weight:700; margin-bottom:7px;">${i + 1}. ${m.q}</div><div class="opts">${m.opts.map((o, oi) => `<label class="mock-opt"><input type="radio" name="mq${i}" value="${oi}"><span>(${String.fromCharCode(97 + oi)}) ${o}</span></label>`).join("")}</div><div class="reason" id="mr${i}"><b>Answer (${String.fromCharCode(97 + m.ans)}):</b> ${m.opts[m.ans]}. <i>${m.reason}</i></div></div>`).join("")}
+    </div>
+    <div class="item"><h3>Group B: Answer any 5 questions (40 marks)</h3><ol>${bigs.map((b, i) => `<li style="margin-bottom:12px;"><b>${b.q}</b> <span class="tag">${b.years}</span> <button class="btn" style="min-height:32px; padding:0 10px; font-size:12px;" type="button" onclick="document.getElementById('mb${i}').classList.toggle('show')">Peek</button><div class="reason" id="mb${i}">${state.lang === "bn" ? b.bn : b.en}</div></li>`).join("")}</ol></div>`;
+}
+document.getElementById("mockNewBtn").onclick = buildMock;
+document.getElementById("mockCheckBtn").onclick = () => {
+  let right = 0, tried = 0;
+  mockMcqs.forEach((m, i) => {
+    const sel = document.querySelector(`input[name="mq${i}"]:checked`);
+    document.getElementById(`mr${i}`).classList.add("show");
+    if (sel) { tried++; if (Number(sel.value) === m.ans) right++; }
+  });
+  const card = document.getElementById("mockScoreCard");
+  card.classList.remove("hidden");
+  card.innerHTML = `<h3 style="margin:0 0 4px 0;">Group A Score: ${right}/${tried} attempted correct</h3><p style="margin:0; font-size:14px; color:var(--muted);">Estimated ${right * 2}/20 with reasons. External pass target is 24/60.</p>`;
+  card.scrollIntoView({ behavior: "smooth", block: "center" });
+};
+
+// Share progress
+document.getElementById("shareBtn").onclick = async () => {
+  const txt = `ACS 5th Sem Prep: ${PYQ_MCQS.filter(q => state.pyq[q.id] === q.ans).length}/${PYQ_MCQS.length} PYQ · ${PRED_MCQS.filter(q => state.pred[q.id] === q.ans).length}/${PRED_MCQS.length} Predicted · ${BIG_QS.filter(q => state.big[q.id] === "ok").length}/${BIG_QS.length} Long Qs\n${location.href}`;
+  try { await navigator.clipboard.writeText(txt); const b = document.getElementById("shareBtn"); b.textContent = "Copied!"; setTimeout(() => b.textContent = "Copy progress", 1600); } catch { prompt("Copy:", txt); }
+};
+
+// Random Numerical Practice
+let currentPrac = null;
+function newPrac() {
+  const type = Math.floor(Math.random() * 4);
+  document.getElementById("pracResult").classList.remove("show");
+  document.getElementById("pracInput").value = "";
+  if (type === 0) {
+    const n1 = [1.48, 1.5, 1.55, 1.6][Math.floor(Math.random() * 4)];
+    const n2 = [1.4, 1.42, 1.45, 1.48][Math.floor(Math.random() * 4)];
+    const na = +Math.sqrt(Math.max(0.01, n1 * n1 - n2 * n2)).toFixed(3);
+    currentPrac = { type: "Fibre NA", ans: na, unit: "", q: `Core n1 = ${n1}, Cladding n2 = ${n2}. Find Numerical Aperture (NA).`, steps: `NA = √(${n1}² − ${n2}²) = ${na}` };
+  } else if (type === 1) {
+    const t = [100, 150, 200, 300, 400][Math.floor(Math.random() * 5)];
+    const r = (3e8 * t * 1e-6) / 2000;
+    currentPrac = { type: "RADAR Echo", ans: r, unit: "km", q: `Echo time t = ${t} µs. Find target range R (in km).`, steps: `R = (3×10⁸ × ${t}×10⁻⁶) ÷ 2 = ${r} km` };
+  } else if (type === 2) {
+    const rr = [50, 60, 72, 80][Math.floor(Math.random() * 4)];
+    const rl = [8, 10, 20, 25][Math.floor(Math.random() * 4)];
+    const eta = +((rr / (rr + rl)) * 100).toFixed(1);
+    currentPrac = { type: "Antenna η (%)", ans: eta, unit: "%", q: `Rr = ${rr} Ω, RL = ${rl} Ω. Find antenna efficiency η (%).`, steps: `η = ${rr} ÷ (${rr} + ${rl}) × 100 = ${eta}%` };
+  } else {
+    const bw = [10, 15, 20, 25][Math.floor(Math.random() * 4)];
+    const ch = (bw * 1000) / 50;
+    currentPrac = { type: "Cellular Channels", ans: ch, unit: "duplex", q: `Spectrum = ${bw} MHz, simplex channel = 25 kHz. Find total duplex channels.`, steps: `Duplex = 50 kHz → ${bw * 1000} ÷ 50 = ${ch} duplex channels` };
+  }
+  document.getElementById("pracType").textContent = currentPrac.type;
+  document.getElementById("pracQ").textContent = currentPrac.q;
+}
+document.getElementById("pracNewBtn").onclick = newPrac;
+document.getElementById("pracCheckBtn").onclick = () => {
+  const val = parseFloat(document.getElementById("pracInput").value);
+  const res = document.getElementById("pracResult");
+  res.classList.add("show");
+  if (Number.isNaN(val)) { res.textContent = "Enter a number first."; return; }
+  const ok = Math.abs(val - currentPrac.ans) <= Math.max(0.05, currentPrac.ans * 0.03);
+  res.style.background = ok ? "var(--ok-soft)" : "var(--bad-soft)";
+  res.innerHTML = `<b>${ok ? "Correct!" : "Check steps:"}</b> ${currentPrac.ans} ${currentPrac.unit}<br>${currentPrac.steps}`;
+};
+newPrac();
+
+// Add Ask ChatGPT buttons to static solved math cards
+document.querySelectorAll(".solved-card").forEach(card => {
+  const title = card.querySelector("h3")?.textContent || "";
+  const prob = card.querySelector("p")?.textContent || "";
+  const a = document.createElement("a");
+  a.className = "gpt-link"; a.target = "_blank"; a.rel = "noopener noreferrer";
+  a.href = gptUrl(`Solve and explain step by step in simple words: ${title} - ${prob}`);
+  a.textContent = state.lang === "bn" ? "ChatGPT-তে সমাধান বোঝো" : "Ask ChatGPT";
+  card.appendChild(a);
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+
+renderLearn(); renderQuiz(false); renderBig(); buildMock(); updateStats();
+</script>
+</body>
+</html>
