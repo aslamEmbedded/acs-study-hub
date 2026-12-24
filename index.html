@@ -285,6 +285,37 @@
     .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .search-row { max-width: 560px; }
   }
+
+  /* ===== Pass Plan ===== */
+  .subj-select { min-height: 36px; max-width: 104px; padding: 0 4px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface-sub); color: var(--ink); font-size: 13px; font-weight: 700; font-family: inherit; }
+  @media (max-width: 420px) { .pct-label { display: none; } }
+  @media (min-width: 768px) { .map-link { display: none; } }
+  .ps-today { border: 1.5px solid var(--accent); }
+  .ps-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .ps-row input[type="date"] { min-height: 42px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; }
+  .ps-note { font-size: 14px; color: var(--muted); margin: 6px 0; }
+  .ps-task { display: flex; align-items: center; gap: 10px; min-height: 48px; border-top: 1px solid var(--line); font-size: 15.5px; }
+  .ps-task input { width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--accent); }
+  .ps-task a { color: var(--accent); font-weight: 700; flex: 1; padding: 10px 0; }
+  .ps-task span { flex: 1; padding: 10px 0; }
+  .ps-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; margin: 10px 0 4px; }
+  .ps-day { min-height: 42px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .ps-day.done { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+  .ps-day.sel { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .ps-step { font-size: 16px; font-weight: 700; color: var(--accent); margin: 18px 0 6px; }
+  .ps-write { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 14px 10px; background: var(--surface); font-size: 15.5px; }
+  .ps-write h4 { margin: 10px 0 4px; font-size: 15.5px; text-decoration: underline; text-underline-offset: 3px; }
+  .ps-write ul { margin: 4px 0 4px 18px; padding: 0; }
+  .ps-write li { margin: 5px 0; }
+  .ps-write p { margin: 6px 0; }
+  .ps-eq { font-family: Georgia, "Times New Roman", serif; font-size: 16.5px; font-weight: 700; background: var(--surface-sub); padding: 7px 10px; border-radius: var(--radius-sm); margin: 6px 0; overflow-x: auto; }
+  .ps-trick { background: var(--warn-soft); color: var(--warn); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 15.5px; margin-top: 12px; }
+  pre.ps-code { font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; font-weight: 500; line-height: 1.5; background: var(--surface-sub); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; overflow-x: auto; margin: 8px 0; white-space: pre; }
+  .ps-check { border: 1px solid var(--line); border-radius: var(--radius-sm); margin: 6px 0; font-size: 15px; }
+  .ps-check summary { cursor: pointer; padding: 11px 12px; font-weight: 700; }
+  .ps-check div { padding: 0 12px 11px; color: var(--ok); }
+  #passLessons .item { scroll-margin-top: 110px; }
+  @media (min-width: 768px) { #panel-pass { max-width: 860px; margin: 0 auto; } }
 </style>
 </head>
 <body>
@@ -296,7 +327,7 @@
   </div>
   <div class="bar-right">
     <span class="pct-label" id="globalPct">0%</span>
-    <a class="pill-link" href="https://aslamembedded.github.io/industrial-electronics-study-hub/" title="Switch to Industrial Electronics">IE</a>
+    <select class="subj-select" id="subjSelect" aria-label="Change subject"></select>
     <button class="btn" id="langBtn" type="button" style="min-height:36px; padding:0 10px; font-size:13px;">EN</button>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">
       <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -305,7 +336,8 @@
 </header>
 
 <nav class="desk-nav" aria-label="Primary navigation">
-  <button class="dnav-btn active" data-tab="learn">Notes</button>
+  <button class="dnav-btn active" data-tab="pass">Pass Plan</button>
+  <button class="dnav-btn" data-tab="learn">Notes</button>
   <button class="dnav-btn" data-tab="quiz">MCQs (52)</button>
   <button class="dnav-btn" data-tab="big">Long Qs (26)</button>
   <button class="dnav-btn" data-tab="mock">Mock Exam</button>
@@ -325,7 +357,14 @@
   </div>
 
   <!-- NOTES -->
-  <section class="panel active" id="panel-learn">
+  <section class="panel active" id="panel-pass">
+    <div id="passToday"></div>
+    <div id="passHead"></div>
+    <div id="passLessons"></div>
+  </section>
+
+  <section class="panel" id="panel-learn">
+    <button class="btn map-link" type="button" style="width:100%; margin-bottom:12px;" onclick="switchTab('map')">Mental map: whole subject on one page</button>
     <div class="section-head">
       <h2>Simple Notes</h2>
       <p>Start with Tier 1 (repeated across Mar 2023, Dec 2024, Jan 2026).</p>
@@ -487,9 +526,9 @@
       <div class="formula"><div class="math-row"><span>θ<sub>c</sub> = sin<sup>−1</sup>(</span><span class="frac"><span class="num">n<sub>2</sub></span><span class="den">n<sub>1</sub></span></span><span>)</span></div></div>
       <div class="solved-steps">
         (a) NA = √(1.6<sup>2</sup> − 1.5<sup>2</sup>) = √(2.56 − 2.25) = √0.31 = <b>0.557</b><br>
-        (b) θ<sub>c</sub> = sin<sup>−1</sup>(1.36 ÷ 1.4) = sin<sup>−1</sup>(0.9714) = <b>76.26°</b>
+        (b) θ<sub>c</sub> = sin<sup>−1</sup>(1.36 ÷ 1.4) = sin<sup>−1</sup>(0.9714) = <b>76.27°</b>
       </div>
-      <div class="solved-ans">NA = 0.557 · θ<sub>c</sub> = 76.26°</div>
+      <div class="solved-ans">NA = 0.557 · θ<sub>c</sub> = 76.27°</div>
     </div>
 
     <div class="solved-card">
@@ -593,15 +632,39 @@
 </main>
 
 <nav class="bottom-nav" aria-label="Bottom navigation">
-  <button class="bnav-btn active" data-tab="learn"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Notes</span></button>
+  <button class="bnav-btn active" data-tab="pass"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9"/></svg><span>Pass Plan</span></button>
+  <button class="bnav-btn" data-tab="learn"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Notes</span></button>
   <button class="bnav-btn" data-tab="quiz"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m8 12 2.5 2.5L16 9"/></svg><span>MCQs</span></button>
   <button class="bnav-btn" data-tab="big"><svg viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/></svg><span>Long Qs</span></button>
   <button class="bnav-btn" data-tab="mock"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span>Mock</span></button>
   <button class="bnav-btn" data-tab="sheet"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/></svg><span>Maths</span></button>
-  <button class="bnav-btn" data-tab="map"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="8.5" y="14" width="7" height="7" rx="1"/><path d="M6.5 10v2h11v-2M12 12v2"/></svg><span>Map</span></button>
 </nav>
 
 <script>
+// Small diagram helper: b = box, a = arrow, l = line, t = text, p = path, c = circle
+const INK = { k: ["#ffffff", "#141413"], g: ["#eaf5ee", "#166534"], t: ["#e6f0f0", "#0f5c5c"], o: ["#fbf3e4", "#92400e"], r: ["#fcecec", "#991b1b"], n: ["#f0efeb", "#5c5953"] };
+function DS(h, els) {
+  const body = els.map(e => {
+    if (e[0] === "b") {
+      const [, x, y, w, bh, txt, c = "t"] = e, ls = String(txt).split("|"), y0 = y + bh / 2 - (ls.length - 1) * 6 + 3.5;
+      return `<rect x="${x}" y="${y}" width="${w}" height="${bh}" rx="4" fill="${INK[c][0]}" stroke="${INK[c][1]}" stroke-width="1.4"/>` + ls.map((s, i) => `<text x="${x + w / 2}" y="${y0 + i * 12}" font-size="10" font-weight="${i ? 500 : 700}" fill="#141413" text-anchor="middle">${s}</text>`).join("");
+    }
+    if (e[0] === "a") {
+      const [, x1, y1, x2, y2, c = "k"] = e, a = Math.atan2(y2 - y1, x2 - x1), p = (r, d) => `${(x2 - r * Math.cos(a + d)).toFixed(1)},${(y2 - r * Math.sin(a + d)).toFixed(1)}`;
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK[c][1]}" stroke-width="1.5"/><polygon points="${x2},${y2} ${p(7, 0.45)} ${p(7, -0.45)}" fill="${INK[c][1]}"/>`;
+    }
+    if (e[0] === "l") return `<line x1="${e[1]}" y1="${e[2]}" x2="${e[3]}" y2="${e[4]}" stroke="${INK[e[5] || "k"][1]}" stroke-width="1.5" ${e[6] ? 'stroke-dasharray="4,3"' : ""}/>`;
+    if (e[0] === "t") return `<text x="${e[1]}" y="${e[2]}" font-size="${e[6] || 10}" font-weight="600" fill="${INK[e[5] || "k"][1]}" text-anchor="${e[4] || "start"}">${e[3]}</text>`;
+    if (e[0] === "p") return `<path d="${e[1]}" fill="${e[3] || "none"}" stroke="${INK[e[2] || "k"][1]}" stroke-width="1.7"/>`;
+    return `<circle cx="${e[1]}" cy="${e[2]}" r="${e[3]}" fill="${INK[e[4] || "k"][0]}" stroke="${INK[e[4] || "k"][1]}" stroke-width="1.4"/>`;
+  }).join("");
+  return `<svg viewBox="0 0 340 ${h}" width="100%" style="max-width:520px" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+}
+function D(h, els, cap) { return `<div class="svg-box">${DS(h, els)}${cap ? `<div style="font-size:12.5px; color:#5c5953; margin-top:4px; text-align:left;">${cap}</div>` : ""}</div>`; }
+const EQ = s => `<div class="ps-eq">${s}</div>`;
+const CODE = s => `<pre class="ps-code">${s.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre>`;
+const TBL = rows => `<div class="table-wrap"><table>${rows.map((r, i) => `<tr>${r.map(c => i ? `<td>${c}</td>` : `<th>${c}</th>`).join("")}</tr>`).join("")}</table></div>`;
+
 const PYQ_MCQS = [
   { id: 1, year: "Jan 26", q: "Kepler's 3rd law relates a satellite's orbital period to its ____.", opts: ["Mass", "Radius of orbit", "Rotational speed", "Inclination"], ans: 1, reason: "T² is proportional to a³ (cube of orbital radius/semi-major axis)." },
   { id: 2, year: "Jan 26", q: "GEO satellites appear stationary because ____.", opts: ["They move very slowly", "They rotate with Earth's angular velocity", "Their orbit is circular", "They have very high altitude"], ans: 1, reason: "A GEO satellite completes 1 orbit in 24 hours, matching Earth's spin." },
@@ -734,7 +797,7 @@ const BIG_QS = [
   { id: "num2", tier: "NUM", years: "Jan 26 Q7c", marks: "3m", q: "Antenna: Rr=72 Ω, RL=8 Ω, G=16. Find efficiency & directivity.", en: "η = 72/80 = 0.9 (90%). D = 16/0.9 = 17.78.", bn: "η = 72/80 = <b>90%</b>। D = 16/0.9 = <b>17.78</b>।" },
   { id: "num3", tier: "NUM", years: "Dec 24 Q7a", marks: "3m", q: "Antenna: Rr=50 Ω, RL=25 Ω, G=20. Find efficiency & directivity.", en: "η = 50/75 = 66.7%. D = 20/0.667 = 30.", bn: "η = 50/75 = <b>66.7%</b>। D = 20/0.667 = <b>30</b>।" },
   { id: "num4", tier: "NUM", years: "Jan 26 Q8b", marks: "3m", q: "Fibre NA: n1=1.47, n2=1.0.", en: "NA = √(1.47² − 1.0²) = √1.1609 = 1.077.", bn: "NA = √(2.1609 − 1) = <b>1.077</b>।" },
-  { id: "num5", tier: "NUM", years: "Dec 24 Q8a", marks: "2m", q: "Critical angle θc for n1=1.4, n2=1.36 & NA for n1=1.6, n2=1.5.", en: "θc = sin⁻¹(1.36/1.4) = 76.26°. NA = √(2.56−2.25) = 0.557.", bn: "θc = sin⁻¹(1.36/1.4) = <b>76.26°</b>। NA = <b>0.557</b>।" },
+  { id: "num5", tier: "NUM", years: "Dec 24 Q8a", marks: "2m", q: "Critical angle θc for n1=1.4, n2=1.36 & NA for n1=1.6, n2=1.5.", en: "θc = sin⁻¹(1.36/1.4) = 76.27°. NA = √(2.56−2.25) = 0.557.", bn: "θc = sin⁻¹(1.36/1.4) = <b>76.27°</b>। NA = <b>0.557</b>।" },
   { id: "num6", tier: "NUM", years: "Jan 26 Q5c", marks: "3m", q: "20 MHz spectrum, 25 kHz simplex, N=4. Find duplex channels & per cell.", en: "Duplex = 50 kHz. Total = 20000/50 = 400. Per cell = 400/4 = 100.", bn: "Duplex = 50 kHz। মোট = <b>400</b> চ্যানেল। প্রতি সেলে = 400/4 = <b>100</b>।" },
   { id: "num7", tier: "NUM", years: "Dec 24 MCQ", marks: "2m", q: "RADAR peak power raised 16×: how does max range change?", en: "R ∝ Pt^(1/4) → 16^(1/4) = 2× range.", bn: "16^(1/4) = <b>2 গুণ</b> রেঞ্জ বাড়বে।" },
   { id: "num8", tier: "NUM", years: "Teacher Q14", marks: "4m", q: "Fibre: 20 km, 0.25 dB/km, 2×0.5 dB connectors, Pin=5 mW.", en: "Total loss = 5 + 1 = 6 dB. Pout = 5×10⁻⁰·⁶ = 1.26 mW.", bn: "মোট লস = <b>6 dB</b>। আউটপুট পাওয়ার = <b>1.26 mW</b>।" }
@@ -764,11 +827,11 @@ const SIMS = {
       <text x="280" y="64" font-size="8" font-weight="700" fill="#0f5c5c">Core n1 = 1.40</text>
       <path id="tir-ray" d="" fill="none" stroke="#991b1b" stroke-width="2.6"/>
     </svg></div>
-    <div class="sim-readout"><div class="sim-metric"><small>Incidence θ</small><b id="tir-a">80°</b></div><div class="sim-metric"><small>Critical θ<sub>c</sub></small><b>76.26°</b></div><div class="sim-metric"><small>Result</small><b id="tir-res">TIR (Trapped!)</b></div></div>
+    <div class="sim-readout"><div class="sim-metric"><small>Incidence θ</small><b id="tir-a">80°</b></div><div class="sim-metric"><small>Critical θ<sub>c</sub></small><b>76.27°</b></div><div class="sim-metric"><small>Result</small><b id="tir-res">TIR (Trapped!)</b></div></div>
     <div class="sim-slider-row"><label>Ray Angle θ</label><input type="range" id="tir-s" min="45" max="88" value="80"><span id="tir-sl">80°</span></div>
-    <div class="sim-caption">Drag angle below <b>76.26°</b> to watch the light escape into cladding! Above 76.26°, Total Internal Reflection keeps light trapped inside the core.</div>`;
+    <div class="sim-caption">Drag angle below <b>76.27°</b> to watch the light escape into cladding! Above 76.27°, Total Internal Reflection keeps light trapped inside the core.</div>`;
     const draw = () => {
-      const ok = angle >= 76.26;
+      const ok = angle >= 76.27;
       const slope = Math.tan((90 - angle) * Math.PI / 180) * 1.4 + 0.15;
       const x1 = 16 + 24 / slope;
       const path = ok
@@ -931,11 +994,12 @@ document.querySelectorAll("#learnChips .chip").forEach(c => c.onclick = () => {
 });
 
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+let retryIds = new Set();
 function renderQuiz(onlyWrong = false) {
   const items = activeQuizSet === "pyq" ? PYQ_MCQS : PRED_MCQS;
   const order = quizOrders[activeQuizSet];
   const store = activeQuizSet === "pyq" ? state.pyq : state.pred;
-  const subset = order.map(i => items[i]).filter(it => !onlyWrong || (store[it.id] !== undefined && store[it.id] !== it.ans));
+  const subset = order.map(i => items[i]).filter(it => !onlyWrong || retryIds.has(it.id));
   const el = document.getElementById("quizList");
   if (onlyWrong && !subset.length) { el.innerHTML = `<div class="empty-state">No wrong answers to retry.<br><button class="btn" style="margin-top:8px;" onclick="renderQuiz(false)">Show all</button></div>`; return; }
   el.innerHTML = subset.map((it, idx) => {
@@ -958,7 +1022,13 @@ document.querySelectorAll("[data-qset]").forEach(btn => btn.onclick = () => {
   btn.classList.add("active"); btn.setAttribute("aria-selected", "true"); activeQuizSet = btn.dataset.qset; renderQuiz(false);
 });
 document.getElementById("quizShuffleBtn").onclick = () => { shuffle(quizOrders[activeQuizSet]); renderQuiz(false); };
-document.getElementById("quizWrongBtn").onclick = () => renderQuiz(true);
+document.getElementById("quizWrongBtn").onclick = () => {
+  const items = activeQuizSet === "pyq" ? PYQ_MCQS : PRED_MCQS, store = activeQuizSet === "pyq" ? state.pyq : state.pred;
+  retryIds = new Set(items.filter(q => store[q.id] !== undefined && store[q.id] !== q.ans).map(q => q.id));
+  retryIds.forEach(id => delete store[id]);
+  save();
+  renderQuiz(true);
+};
 document.getElementById("quizResetBtn").onclick = () => {
   if (activeQuizSet === "pyq") { state.pyq = {}; quizOrders.pyq = PYQ_MCQS.map((_, i) => i); }
   else { state.pred = {}; quizOrders.pred = PRED_MCQS.map((_, i) => i); }
@@ -1067,7 +1137,7 @@ function newPrac() {
   document.getElementById("pracInput").value = "";
   if (type === 0) {
     const n1 = [1.48, 1.5, 1.55, 1.6][Math.floor(Math.random() * 4)];
-    const n2 = [1.4, 1.42, 1.45, 1.48][Math.floor(Math.random() * 4)];
+    const n2 = [1.4, 1.42, 1.44, 1.46][Math.floor(Math.random() * 4)];
     const na = +Math.sqrt(Math.max(0.01, n1 * n1 - n2 * n2)).toFixed(3);
     currentPrac = { type: "Fibre NA", ans: na, unit: "", q: `Core n1 = ${n1}, Cladding n2 = ${n2}. Find Numerical Aperture (NA).`, steps: `NA = √(${n1}² − ${n2}²) = ${na}` };
   } else if (type === 1) {
@@ -1093,7 +1163,7 @@ document.getElementById("pracCheckBtn").onclick = () => {
   const res = document.getElementById("pracResult");
   res.classList.add("show");
   if (Number.isNaN(val)) { res.textContent = "Enter a number first."; return; }
-  const ok = Math.abs(val - currentPrac.ans) <= Math.max(0.05, currentPrac.ans * 0.03);
+  const ok = Math.abs(val - currentPrac.ans) <= Math.max(0.0011, Math.abs(currentPrac.ans) * 0.02);
   res.style.background = ok ? "var(--ok-soft)" : "var(--bad-soft)";
   res.innerHTML = `<b>${ok ? "Correct!" : "Check steps:"}</b> ${currentPrac.ans} ${currentPrac.unit}<br>${currentPrac.steps}`;
 };
@@ -1111,10 +1181,572 @@ document.querySelectorAll(".solved-card").forEach(card => {
 });
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {}));
 }
 
 renderLearn(); renderQuiz(false); renderBig(); buildMock(); updateStats();
+
+const LESSON_TITLES = {
+ "ie": [
+  "SCR: V-I characteristics, latching & holding current, two-transistor model",
+  "SCR triggering (UJT) and commutation",
+  "Protection: snubber, MOV, reverse recovery, heat sink",
+  "Controlled rectifiers and freewheeling diode",
+  "DC chopper: step-down, step-up and numericals",
+  "Inverter (VSI, CSI, full bridge) and cycloconverter",
+  "SMPS and UPS",
+  "DC motor speed control, TRIAC, IGBT vs MOSFET"
+ ],
+ "mob": [
+  "Cellular system block diagram and basic terms",
+  "Hexagonal cell, frequency reuse and capacity numerical",
+  "Interference (CCI, ACI), cell splitting and sectoring",
+  "Handoff: types and strategies",
+  "Call timing diagram, WLAN and wireless broadband",
+  "GSM architecture, GPRS and EDGE",
+  "1G to 5G, LTE vs VoLTE, AMPS numerical",
+  "Antennas: PIFA, microstrip, SAR and tower antennas"
+ ],
+ "acs": [
+  "Satellite block diagram, transponder and GEO",
+  "Kepler's laws, station keeping and attitude control",
+  "RADAR: Doppler effect, range equation, duplexer",
+  "Antenna terms and efficiency numerical",
+  "Yagi-Uda, dipole and parabolic antennas",
+  "Optical fibre system, losses and NA numerical",
+  "GSM architecture, handoff, TDMA vs FDMA",
+  "Short notes: WDM, SONET, OFDM, APD, Bluetooth, Wi-Fi"
+ ],
+ "emb": [
+  "Embedded system basics: 8051 vs PIC18 vs Arduino",
+  "Arduino Uno and ATmega328P: pins, ports, memory",
+  "Arduino commands and LED blink program",
+  "Seven-segment display: circuit and program",
+  "16x2 LCD: circuit and program",
+  "DC motor (L293D) and push button",
+  "PIC18: features, WREG, STATUS and assembly",
+  "Sensors and stepper: LM35, LDR, stepper motor"
+ ]
+};
+const PASS_CODE = "acs";
+const PASS = [
+  {
+    title: "Satellite block diagram, transponder and GEO",
+    years: "23, 24, 26",
+    bn: "ধরো, তুমি আর তোমার বন্ধু একটা উঁচু পাহাড়ের দুই পাশে আছো। কথা শোনা যায় না। পাহাড়ের চূড়ায় একজন লোক দাঁড়িয়ে তোমার কথা শুনে জোরে আবার বলে দিল, বন্ধু শুনতে পেল। <b>Satellite ঠিক সেই লোকটা</b>, শুধু সে আকাশে থাকে।<br><br>পৃথিবী থেকে উপরে যে signal যায় তার নাম <b>Uplink</b> (যেমন 6 GHz)। নিচে যেটা ফেরে তার নাম <b>Downlink</b> (যেমন 4 GHz)। Satellite-এর যে অংশ signal ধরে, বড় করে, frequency বদলায় আর ফেরত পাঠায়, তার নাম <b>Transponder</b>।<br><br>দুটো frequency আলাদা কেন? একই হলে নিজের জোরালো আওয়াজে সে দুর্বল uplink আর শুনতে পেত না।<br><br><b>GEO</b> মানে বিষুবরেখার 35,786 km উপরের কক্ষপথ। পৃথিবী একপাক ঘুরতে যত সময় নেয়, satellite-ও তত সময় নেয় (24 ঘণ্টা), তাই নিচ থেকে তাকে স্থির দেখায়। এজন্যই বাড়ির ছাদের TV dish ঘোরাতে হয় না।",
+    en: "A satellite is a relay station in the sky. It receives a weak signal from Earth (uplink, 6 GHz), makes it strong, changes its frequency, and sends it back (downlink, 4 GHz). The unit that does this is the transponder. Two frequencies are used so that the strong output does not disturb the weak input. A GEO satellite goes round once in 24 hours, the same as Earth, so it looks fixed.",
+    draw: () => D(190, [
+      ["b", 4, 30, 54, 34, "Receive|antenna", "n"], ["a", 58, 47, 70, 47],
+      ["b", 70, 30, 40, 34, "LNA", "g"], ["a", 110, 47, 122, 47],
+      ["b", 122, 30, 44, 34, "Mixer", "o"], ["a", 166, 47, 178, 47],
+      ["b", 178, 30, 40, 34, "BPF", "t"], ["a", 218, 47, 230, 47],
+      ["b", 230, 30, 40, 34, "HPA", "r"], ["a", 270, 47, 282, 47],
+      ["b", 282, 30, 54, 34, "Transmit|antenna", "n"],
+      ["b", 106, 84, 76, 28, "Local osc.|2 GHz", "o"], ["a", 144, 84, 144, 64],
+      ["t", 170, 16, "Transponder (inside the satellite)", "middle", "t"],
+      ["b", 4, 150, 90, 32, "Earth station|(transmit)", "k"], ["b", 246, 150, 90, 32, "Earth station|(receive)", "k"],
+      ["a", 31, 150, 31, 64, "r"], ["a", 309, 64, 309, 150, "g"],
+      ["t", 38, 128, "Uplink 6 GHz", "start", "r"], ["t", 302, 128, "Downlink 4 GHz", "end", "g"]
+    ], "Remember the order: LNA, Mixer, BPF, HPA"),
+    write: [
+      "#Communication satellite",
+      "It is a radio relay station in space. It receives a signal from one earth station and re-transmits it to another.",
+      "<b>Uplink:</b> earth to satellite, higher frequency (6 GHz in C-band).",
+      "<b>Downlink:</b> satellite to earth, lower frequency (4 GHz), because lower frequency has less path loss and needs less satellite power.",
+      "#Transponder: function of each block",
+      "<b>Receive antenna:</b> collects the weak uplink signal.",
+      "<b>LNA (Low Noise Amplifier):</b> amplifies it while adding very little noise.",
+      "<b>Mixer + local oscillator:</b> changes 6 GHz to 4 GHz (6 − 2 = 4 GHz).",
+      "<b>BPF (Band Pass Filter):</b> passes only the wanted band.",
+      "<b>HPA (High Power Amplifier, TWT):</b> gives high output power.",
+      "<b>Transmit antenna:</b> sends the downlink. The ground area covered is the <b>footprint</b>.",
+      "Other subsystems: solar panel and battery (power), TT&C (tracking, telemetry and command), attitude and orbit control.",
+      "#Geostationary orbit (GEO)",
+      "Circular orbit above the equator at a height of <b>35,786 km</b>, moving west to east.",
+      "Period = one Earth rotation (about 24 hours), so the satellite looks stationary.",
+      "Three GEO satellites, 120° apart, cover almost the whole Earth except the poles.",
+      "Advantage: a fixed antenna is enough. Disadvantage: long delay (about 0.24 s up and down) and no polar coverage."
+    ],
+    trick: ["ক্রমটা মনে রাখো <b>L-M-B-H</b>: “<b>L</b>ittle <b>M</b>an <b>B</b>ecomes <b>H</b>uge” = LNA, Mixer, BPF, HPA। ছোট signal ঢুকে বড় হয়ে বেরোয়।", "<b>L-M-B-H</b>: “<b>L</b>ittle <b>M</b>an <b>B</b>ecomes <b>H</b>uge” = LNA, Mixer, BPF, HPA. A small signal goes in and comes out big."],
+    check: [
+      ["What does a transponder do?", "It receives the uplink, amplifies it, changes its frequency and transmits the downlink."],
+      ["Why are uplink and downlink frequencies different?", "So that the strong transmitted signal does not interfere with the weak received signal."],
+      ["Height and period of GEO?", "35,786 km above the equator, about 24 hours."],
+      ["What is a footprint?", "The area on Earth covered by the satellite beam."]
+    ]
+  },
+  {
+    title: "Kepler's laws, station keeping and attitude control",
+    years: "23, 24, 26",
+    bn: "একটা দড়ির মাথায় ঢিল বেঁধে ঘোরালে ঢিলটা তোমার চারদিকে ঘোরে। দড়ির কাজটা এখানে করে পৃথিবীর <b>gravity</b>। Kepler ৩টা নিয়মে বলেছেন satellite কীভাবে ঘোরে।<br><br><b>১ম:</b> পথটা পুরো গোল নয়, ডিমের মতো (ellipse)। পৃথিবী ঠিক মাঝখানে নয়, একটা focus-এ থাকে।<br><b>২য়:</b> পৃথিবীর কাছে এলে satellite জোরে ছোটে, দূরে গেলে আস্তে। কাছের বিন্দু <b>Perigee</b>, দূরের বিন্দু <b>Apogee</b>।<br><b>৩য়:</b> কক্ষপথ যত বড়, একপাক ঘুরতে তত বেশি সময়।<br><br>এবার দুটো control। চাঁদ আর সূর্যের টানে satellite একটু একটু করে সরে যায়। ছোট rocket (thruster) চালিয়ে তাকে <b>নিজের জায়গায়</b> ফেরানো হল <b>Station keeping</b>। আর তার antenna-র মুখ <b>ঠিক দিকে</b> রাখা হল <b>Attitude control</b>।<br><br>ভাবো তুমি ছাতা ধরে দাঁড়িয়ে আছো: জায়গা থেকে না সরা = station keeping, ছাতাটা সোজা রাখা = attitude control।",
+    en: "Gravity holds a satellite the way a string holds a whirling stone. Its path is an ellipse with Earth at one focus. It moves fast when near (perigee) and slow when far (apogee). A bigger orbit takes more time. Station keeping holds the satellite in its place. Attitude control keeps it pointing in the right direction.",
+    draw: () => D(176, [
+      ["p", "M 40 78 A 130 58 0 1 0 300 78 A 130 58 0 1 0 40 78", "t"],
+      ["l", 40, 78, 300, 78, "n", 1],
+      ["c", 86, 78, 14, "g"], ["t", 104, 98, "Earth (at one focus)", "start", "g"],
+      ["c", 40, 78, 5, "r"], ["c", 300, 78, 5, "o"],
+      ["t", 12, 156, "Perigee: nearest, fastest", "start", "r"], ["l", 38, 146, 40, 84, "r", 1],
+      ["t", 328, 156, "Apogee: farthest, slowest", "end", "o"], ["l", 302, 146, 300, 84, "o", 1],
+      ["t", 200, 72, "major axis = 2a", "middle", "n"]
+    ], "Elliptical orbit with Earth at one focus"),
+    write: [
+      "#Kepler's three laws",
+      "<b>First law (law of orbits):</b> the satellite moves in an elliptical orbit with the Earth at one focus.",
+      "<b>Second law (law of areas):</b> the line joining Earth and satellite sweeps equal areas in equal times. So speed is maximum at perigee and minimum at apogee.",
+      "<b>Third law (law of periods):</b> the square of the period is proportional to the cube of the semi-major axis.",
+      EQ("T² ∝ a³ &nbsp; or &nbsp; T² = 4π²a³ / μ"),
+      "μ = 3.986 × 10<sup>14</sup> m³/s² (Earth's gravitational constant).",
+      "#Apogee and perigee",
+      "<b>Apogee:</b> the point of the orbit farthest from Earth. Speed is lowest.",
+      "<b>Perigee:</b> the point nearest to Earth. Speed is highest.",
+      "#Station keeping",
+      "It means keeping the satellite at its correct orbital position.",
+      "It is needed because the pull of the sun and moon, Earth's non-uniform gravity and solar pressure slowly move the satellite.",
+      "Method: TT&C measures the position and small thrusters are fired. North-south correction controls inclination; east-west correction controls longitude.",
+      "#Attitude control",
+      "It means keeping the correct orientation, so antennas face Earth and solar panels face the sun.",
+      "Sensors (earth sensor, sun sensor) detect error in <b>roll, pitch and yaw</b>.",
+      "<b>Spin stabilisation:</b> the body spins (about 30 to 100 rpm) like a top. <b>Three-axis stabilisation:</b> momentum wheels and thrusters correct each axis."
+    ],
+    trick: ["<b>P</b>erigee = <b>P</b>aas (পাশে, কাছে)। <b>A</b>pogee = <b>A</b>way (দূরে)। Station = জায়গা, Attitude = মুখের দিক।", "<b>A</b>pogee = <b>A</b>way (far). Perigee is the other one (near). Station = place, Attitude = direction."],
+    check: [
+      ["State Kepler's third law.", "T² ∝ a³: period squared is proportional to semi-major axis cubed."],
+      ["Where is the satellite fastest?", "At perigee, the point nearest to Earth."],
+      ["Station keeping vs attitude control?", "Station keeping maintains position. Attitude control maintains orientation."],
+      ["Name the three axes.", "Roll, pitch and yaw."]
+    ]
+  },
+  {
+    title: "RADAR: Doppler effect, range equation, duplexer",
+    years: "23, 24, 26",
+    bn: "পাহাড়ের সামনে চিৎকার করলে আওয়াজ ফিরে আসে (echo)। ফিরতে কত সময় লাগল জানলে পাহাড় কত দূরে বলা যায়। <b>RADAR</b> একই কাজ করে, শুধু আওয়াজের বদলে radio wave পাঠায়। Wave যায় আর আসে, দুবার পথ চলে, তাই <b>R = ct/2</b>।<br><br><b>Doppler effect:</b> ট্রেন হর্ন দিয়ে কাছে এলে আওয়াজ সরু শোনায়, দূরে গেলে মোটা। মানে বস্তু নড়লে frequency বদলে যায়। RADAR এই বদল মেপে গাড়ি বা প্লেনের <b>গতি</b> বলে দেয়। Police-এর speed gun এভাবেই চলে।<br><br><b>Duplexer</b> হল একজন দারোয়ান। পাঠানোর সময় সে receiver-এর দরজা বন্ধ রাখে, যাতে প্রচণ্ড power-এ receiver পুড়ে না যায়। শোনার সময় দরজা খুলে দেয়। তাই একটাই antenna দিয়ে দুটো কাজ হয়।<br><br><b>Range equation</b> বলে সবচেয়ে কত দূরের বস্তু ধরা যাবে। Power 16 গুণ করলেও দূরত্ব বাড়ে মাত্র 2 গুণ, কারণ power যাওয়া আর আসা দুই পথেই কমে (R⁴)।",
+    en: "RADAR works like an echo: send a radio pulse, wait, and find the distance from the time taken. The wave goes and returns, so R = ct/2. If the target moves, the frequency changes (Doppler effect), which gives its speed. The duplexer lets one antenna both send and receive safely. The range equation gives the farthest distance at which a target can be detected.",
+    draw: () => D(170, [
+      ["b", 4, 14, 70, 32, "Transmitter", "r"], ["a", 74, 30, 104, 48],
+      ["b", 104, 38, 62, 36, "Duplexer", "o"], ["l", 166, 56, 192, 56],
+      ["p", "M 192 34 Q 212 56 192 78", "t"], ["t", 194, 94, "Antenna", "middle", "t"],
+      ["a", 214, 48, 286, 48, "r"], ["a", 286, 66, 214, 66, "g"],
+      ["t", 250, 40, "pulse", "middle", "r"], ["t", 250, 82, "echo", "middle", "g"],
+      ["b", 288, 40, 48, 34, "Target", "n"],
+      ["a", 104, 66, 74, 86], ["b", 4, 74, 70, 32, "Receiver", "g"],
+      ["a", 39, 106, 39, 128], ["b", 4, 128, 70, 32, "Display|(PPI)", "k"],
+      ["t", 104, 142, "R = c x t / 2", "start", "k", 13]
+    ], "Pulse RADAR block diagram (monostatic: one antenna)"),
+    write: [
+      "#RADAR and Doppler effect",
+      "RADAR = Radio Detection And Ranging. It sends radio pulses and detects the echo from a target.",
+      EQ("R = c·t / 2"),
+      "Example: echo time 200 µs gives R = (3×10<sup>8</sup> × 200×10<sup>−6</sup>)/2 = 30 km.",
+      "<b>Doppler effect:</b> the apparent change in frequency when the target moves relative to the RADAR. Approaching = frequency rises, receding = falls.",
+      EQ("f<sub>d</sub> = 2·v·f₀ / c"),
+      "<b>Duplexer:</b> a fast switch that allows one antenna for both transmitting and receiving. It protects the receiver during transmission.",
+      "#Derivation of the RADAR range equation",
+      "Power density at the target: P₁ = P<sub>t</sub>G / (4πR²)",
+      "Target of cross-section σ reflects it. Density back at RADAR: P₂ = P<sub>t</sub>Gσ / (4πR²)²",
+      "Antenna effective area: A<sub>e</sub> = Gλ² / 4π",
+      "Received power: P<sub>r</sub> = P₂·A<sub>e</sub> = P<sub>t</sub>G²λ²σ / [(4π)³R⁴]",
+      "At maximum range, P<sub>r</sub> = P<sub>min</sub>. Therefore:",
+      EQ("R<sub>max</sub> = [ P<sub>t</sub>G²λ²σ / ((4π)³P<sub>min</sub>) ]<sup>1/4</sup>"),
+      "So R<sub>max</sub> ∝ P<sub>t</sub><sup>1/4</sup>. If power becomes 16 times, range becomes 2 times.",
+      "#Numerical (Dec 24, Jan 26)",
+      "Given: f = 6 GHz, G = 500, P<sub>t</sub> = 3 kW, P<sub>min</sub> = 10<sup>−12</sup> W, σ = 9 m².",
+      "λ = c/f = 3×10<sup>8</sup> / 6×10<sup>9</sup> = 0.05 m",
+      "Top = 3000 × 500² × 0.05² × 9 = 1.6875 × 10<sup>7</sup>",
+      "Bottom = (4π)³ × 10<sup>−12</sup> = 1984.4 × 10<sup>−12</sup>",
+      "R⁴ = 8.504 × 10<sup>15</sup> m⁴. Press √ twice.",
+      EQ("R<sub>max</sub> = 9603 m ≈ 9.6 km")
+    ],
+    trick: ["Range equation-এর উপরে <b>P-G-L-S</b>: “<b>P</b>apa <b>G</b>ot <b>L</b>ong <b>S</b>tick” = P<sub>t</sub>, G², λ², σ। নিচে (4π)³ আর P<sub>min</sub>। শেষে √ দুবার।", "Top of the equation: “<b>P</b>apa <b>G</b>ot <b>L</b>ong <b>S</b>tick” = P<sub>t</sub>, G², λ², σ. Bottom: (4π)³ and P<sub>min</sub>. Then press √ twice."],
+    check: [
+      ["Why divide by 2 in R = ct/2?", "The pulse travels to the target and back, twice the distance."],
+      ["Job of the duplexer?", "One antenna for transmit and receive, and it protects the receiver."],
+      ["Power is made 16 times. Range?", "2 times, because 16<sup>1/4</sup> = 2."],
+      ["Doppler frequency formula?", "f<sub>d</sub> = 2v·f₀/c"]
+    ]
+  },
+  {
+    title: "Antenna terms and efficiency numerical",
+    years: "23, 24, 26",
+    bn: "একটা খোলা বাল্ব সব দিকে সমান আলো দেয়। একই power-এর একটা torch শুধু এক দিকে জোরালো আলো দেয়। <b>Antenna-ও torch-এর মতো</b>, power এক দিকে জড়ো করে।<br><br><b>Directivity (D):</b> আলোটা কতটা এক দিকে জড়ো হয়েছে।<br><b>Gain (G):</b> একই জিনিস, কিন্তু antenna-র ভিতরে যেটুকু power তাপ হয়ে নষ্ট হয় সেটা বাদ দিয়ে। তাই G কখনও D-র বেশি হয় না।<br><b>Beamwidth:</b> আলোর রশ্মিটা কত চওড়া। রশ্মি যত সরু, directivity তত বেশি।<br><b>Bandwidth:</b> কত থেকে কত frequency পর্যন্ত antenna ভালো চলে।<br><b>Radiation resistance (R<sub>r</sub>):</b> একটা কাল্পনিক resistance, যা antenna-র ছড়ানো power-এর হিসেব দেয়।<br><b>Efficiency (η):</b> দেওয়া power-এর কত ভাগ সত্যিই বাইরে গেল।<br><br>অঙ্কটা প্রায় বিনা পয়সার নম্বর: আগে η = R<sub>r</sub>/(R<sub>r</sub>+R<sub>L</sub>), তারপর D = G/η। শুধু যোগ আর ভাগ।",
+    en: "A bare bulb lights every side equally, but a torch sends light one way. An antenna is like a torch. Directivity tells how focused it is. Gain is directivity after removing losses. Beamwidth is how wide the beam is. Efficiency is how much of the input power is really radiated. The numerical needs only two steps: find η, then D = G/η.",
+    draw: () => D(150, [
+      ["p", "M 70 70 C 130 10 300 20 300 70 C 300 120 130 130 70 70", "t"],
+      ["p", "M 70 70 C 50 48 22 54 22 70 C 22 86 50 92 70 70", "n"],
+      ["p", "M 70 70 C 62 46 76 28 84 32 C 94 38 84 58 70 70", "o"],
+      ["p", "M 70 70 C 62 94 76 112 84 108 C 94 102 84 82 70 70", "o"],
+      ["l", 70, 70, 250, 29, "r", 1], ["l", 70, 70, 250, 111, "r", 1],
+      ["p", "M 158 50 Q 164 70 158 90", "r"],
+      ["t", 170, 66, "Beamwidth (HPBW)", "start", "r"], ["t", 170, 80, "at -3 dB points", "start", "r"],
+      ["t", 334, 14, "Main lobe", "end", "t"], ["t", 84, 22, "Side lobe", "middle", "o"], ["t", 4, 110, "Back lobe", "start", "n"],
+      ["c", 70, 70, 3, "k"], ["t", 170, 144, "Narrow beam = high directivity", "middle", "k"]
+    ], "Radiation pattern of an antenna"),
+    write: [
+      "#Definitions",
+      "<b>Directivity (D):</b> ratio of maximum radiation intensity to the average intensity over all directions.",
+      "<b>Gain (G):</b> ratio of radiation intensity in the given direction to that of an isotropic antenna with the same input power. It includes losses.",
+      EQ("G = η × D"),
+      "<b>Beamwidth (HPBW):</b> the angle between the two half-power (−3 dB) points of the main lobe.",
+      "<b>Bandwidth:</b> the range of frequency over which the antenna works satisfactorily.",
+      "<b>Radiation resistance (R<sub>r</sub>):</b> the equivalent resistance that would consume the same power as the antenna radiates. P<sub>rad</sub> = I²<sub>rms</sub>R<sub>r</sub>.",
+      "<b>Efficiency (η):</b> ratio of radiated power to total input power.",
+      EQ("η = R<sub>r</sub> / (R<sub>r</sub> + R<sub>L</sub>)"),
+      "<b>Isotropic antenna:</b> an ideal antenna that radiates equally in all directions. It is only a reference.",
+      "<b>Radiation pattern:</b> graph of radiated field or power against direction. It has a main lobe, side lobes and a back lobe.",
+      "#Numerical 1 (Jan 26)",
+      "Given: R<sub>r</sub> = 72 Ω, R<sub>L</sub> = 8 Ω, G = 16.",
+      "η = 72 / (72 + 8) = 72/80 = <b>0.9 = 90%</b>",
+      "D = G/η = 16/0.9 = <b>17.78</b>",
+      "#Numerical 2 (Dec 24)",
+      "Given: R<sub>r</sub> = 50 Ω, R<sub>L</sub> = 25 Ω, G = 20.",
+      "η = 50 / (50 + 25) = 50/75 = <b>0.667 = 66.7%</b>",
+      "D = G/η = 20/0.667 = <b>30</b>"
+    ],
+    trick: ["<b>“G = eD”</b> মনে রাখো, ইংরেজি নাম <b>GED</b>। Efficiency-তে ভালো জিনিস (R<sub>r</sub>) উপরে, নিচে দুটোর যোগ।", "Remember <b>GED</b>: G = e × D. In efficiency the useful part (R<sub>r</sub>) goes on top and the total goes below."],
+    check: [
+      ["Relation between gain and directivity?", "G = η × D"],
+      ["Where is beamwidth measured?", "Between the half-power (−3 dB) points of the main lobe."],
+      ["R<sub>r</sub> = 72 Ω, R<sub>L</sub> = 8 Ω. η?", "72/80 = 90%"],
+      ["Beam becomes narrower. Directivity?", "It increases."]
+    ]
+  },
+  {
+    title: "Yagi-Uda, dipole and parabolic antennas",
+    years: "23, 24, 26",
+    bn: "পুরনো দিনে বাড়ির ছাদে মাছের কাঁটার মতো যে TV antenna দেখতে, সেটাই <b>Yagi-Uda</b>। তাতে ৩ রকম rod থাকে:<br>• <b>Driven element:</b> মাঝের rod, তার এর সঙ্গেই জোড়া। এটাই আসল কাজ করে।<br>• <b>Reflector:</b> পিছনে, একটু <b>লম্বা</b>। আয়নার মতো signal সামনে ফেরায়।<br>• <b>Director:</b> সামনে, একটু <b>ছোট</b>, কয়েকটা থাকে। Lens-এর মতো signal সামনে টেনে নেয়।<br><br><b>Half-wave dipole</b> সবচেয়ে সহজ antenna: একটা rod, মোট দৈর্ঘ্য λ/2, মাঝখানে তার লাগানো, impedance 73 Ω। Rod-টা ভাঁজ করে লুপ বানালে হয় <b>folded dipole</b>, impedance ৪ গুণ, প্রায় 300 Ω।<br><br><b>Parabolic antenna</b> হল ছাদের গোল dish। Torch-এর পিছনের চকচকে বাটিটা ভাবো: bulb focus-এ বসালে আলো সোজা রশ্মি হয়ে বেরোয়। এখানে bulb-এর জায়গায় থাকে <b>feed</b> (horn)। উল্টো দিকে, দূর থেকে আসা signal সব এক বিন্দুতে জড়ো হয়।",
+    en: "Yagi-Uda is the fish-bone TV antenna. The driven element is connected to the cable. The longer reflector behind pushes the signal forward, and shorter directors in front guide it. A half-wave dipole is a simple rod of length λ/2 with 73 Ω. A folded dipole has about 300 Ω. A parabolic dish works like a torch reflector: all parallel rays meet at the focus, where the feed is kept.",
+    use: ["b6"],
+    draw: () => D(150, [
+      ["p", "M 40 14 Q 100 70 40 126", "t"], ["a", 160, 34, 62, 34, "g"], ["a", 160, 106, 62, 106, "g"],
+      ["l", 56, 34, 116, 70, "r"], ["l", 56, 106, 116, 70, "r"], ["b", 118, 61, 38, 18, "Feed", "o"],
+      ["t", 60, 144, "Front feed", "start", "k"], ["t", 36, 10, "Dish", "end", "t"],
+      ["p", "M 206 14 Q 266 70 206 126", "t"], ["b", 200, 61, 34, 18, "Feed", "o"],
+      ["p", "M 300 50 Q 288 70 300 90", "r"], ["l", 222, 34, 296, 57, "r"], ["l", 222, 106, 296, 83, "r"],
+      ["l", 236, 70, 292, 70, "r", 1],
+      ["t", 336, 110, "Sub-reflector", "end", "r"], ["t", 226, 144, "Cassegrain feed", "start", "k"]
+    ], "Parabolic reflector: front feed and Cassegrain feed"),
+    write: [
+      "#Yagi-Uda antenna",
+      "It is a high-gain directional antenna with one driven element and several parasitic elements on a common boom.",
+      "<b>Driven element:</b> folded or half-wave dipole, about λ/2 long, connected to the feeder.",
+      "<b>Reflector:</b> behind the driven element, about 5% <b>longer</b>. It reflects the wave forward.",
+      "<b>Directors:</b> in front, about 5% <b>shorter</b>. They guide the wave forward. More directors = more gain.",
+      "Approximate length in metres (f in MHz): reflector 152/f, driven 143/f, director 137/f.",
+      "Gain about 7 to 15 dB. <b>Use:</b> TV reception, HF/VHF/UHF point-to-point links.",
+      "Advantages: high gain, light, cheap. Disadvantage: narrow bandwidth.",
+      "#Half-wave dipole vs folded dipole",
+      TBL([["Point", "Half-wave dipole", "Folded dipole"], ["Construction", "One straight rod cut at the centre", "Two λ/2 rods joined at both ends"], ["Length", "λ/2", "λ/2"], ["Impedance", "73 Ω", "About 300 Ω (4 × 73 = 292)"], ["Bandwidth", "Narrow", "Wider"], ["Use", "Simple reference antenna", "Driven element of Yagi"]]),
+      "#Parabolic reflector antenna",
+      "It has a metal dish of parabolic shape and a small feed antenna (horn) at the <b>focus</b>.",
+      "Waves from the feed reflect from the dish as a <b>parallel narrow beam</b>. In reception, parallel waves collect at the focus.",
+      "<b>Front feed:</b> the horn is at the focus, in front of the dish. Simple, but the feed blocks part of the beam and needs a long lossy cable.",
+      "<b>Cassegrain feed:</b> the horn is at the dish centre and a hyperbolic sub-reflector is placed near the focus. Short cable, low noise.",
+      EQ("Gain G = η(πD/λ)² &nbsp; Beamwidth ≈ 70λ/D degrees"),
+      "<b>Use:</b> satellite, RADAR, microwave links, DTH."
+    ],
+    trick: ["<b>R</b>eflector = <b>R</b>ear, লম্বা। <b>D</b>irector = সামনে, ছোট। আর 73 × 4 = 292, তাই folded প্রায় 300 Ω।", "<b>R</b>eflector = <b>R</b>ear and longer. Director = front and shorter. 73 × 4 = 292, so folded is about 300 Ω."],
+    check: [
+      ["Which Yagi element is longest?", "The reflector, at the back."],
+      ["Impedance of half-wave and folded dipole?", "73 Ω and about 300 Ω."],
+      ["Where is the feed in a front-feed dish?", "At the focus of the parabola."],
+      ["One advantage of Cassegrain feed?", "The feed is at the dish centre, so the cable is short and noise is low."]
+    ]
+  },
+  {
+    title: "Optical fibre system, losses and NA numerical",
+    years: "23, 24, 26",
+    bn: "জলের পাইপে জল যেমন বাইরে না বেরিয়ে এক মাথা থেকে অন্য মাথায় যায়, <b>optical fibre</b>-এ আলো তেমনি কাচের সরু তারের ভিতর দিয়ে যায়।<br><br>আলো বেরিয়ে যায় না কেন? Fibre-এর ভিতরের অংশ <b>core</b> (n₁ বেশি), বাইরেরটা <b>cladding</b> (n₂ কম)। আলো দেওয়ালে খুব হেলে পড়লে পুরোটাই ভিতরে ফিরে আসে। এর নাম <b>Total Internal Reflection (TIR)</b>, যেন ভিতরে আয়না লাগানো।<br><br>পুরো system: electrical signal → <b>LED/LASER</b> আলো বানায় → fibre → মাঝপথে <b>repeater</b> দুর্বল আলোকে আবার জোরালো করে → <b>PIN/APD</b> আলোকে আবার electrical signal বানায়।<br><br>রাস্তায় কিছু আলো নষ্ট হয়, সেটাই <b>loss</b>: কাচ শুষে নেয় (absorption), ছড়িয়ে যায় (scattering), বেশি বাঁকালে বেরিয়ে যায় (bending), জোড়ার জায়গায় কমে (coupling)।<br><br><b>NA (Numerical Aperture)</b> বলে fibre-এর মুখ কতটা আলো ধরতে পারে। সূত্র একটাই: √(n₁² − n₂²)।",
+    en: "An optical fibre carries light the way a pipe carries water. Light stays inside the core because of total internal reflection (n₁ is greater than n₂). A LED or LASER turns the electrical signal into light, a repeater makes weak light strong again, and a PIN or APD turns it back into an electrical signal. Some light is lost by absorption, scattering, bending and joints. NA tells how much light the fibre can collect.",
+    use: ["b7"],
+    draw: () => D(122, [
+      ["b", 60, 14, 220, 18, "Cladding (n2, smaller)", "n"], ["b", 60, 32, 220, 44, "", "t"], ["b", 60, 76, 220, 18, "Cladding (n2)", "n"],
+      ["l", 14, 80, 60, 58, "r"], ["l", 60, 58, 108, 33, "r"], ["l", 108, 33, 184, 75, "r"], ["l", 184, 75, 256, 33, "r"], ["a", 256, 33, 304, 60, "r"],
+      ["t", 200, 48, "Core (n1)", "middle", "t"], ["t", 4, 96, "Light in", "start", "r"], ["t", 336, 74, "Light out", "end", "r"],
+      ["t", 170, 114, "Total internal reflection: n1 > n2, angle > critical angle", "middle", "k"]
+    ], "Light travelling inside the core"),
+    write: [
+      "#Optical fibre communication system",
+      "<b>Transmitter:</b> driver circuit + LED/LASER. Converts the electrical signal to light.",
+      "<b>Optical fibre:</b> core surrounded by cladding. Carries light by total internal reflection (TIR).",
+      "<b>Repeater:</b> regenerates the weak signal in long links.",
+      "<b>Receiver:</b> PIN or APD photodiode + amplifier. Converts light back to the electrical signal.",
+      "<b>TIR conditions:</b> n₁ > n₂, and angle of incidence greater than the critical angle.",
+      "#Losses in fibre (dB/km)",
+      "<b>Absorption:</b> light energy becomes heat due to impurities (OH ions, metal ions).",
+      "<b>Scattering (Rayleigh):</b> light spreads because of tiny density changes. It is proportional to 1/λ⁴.",
+      "<b>Bending loss:</b> light escapes at macro and micro bends.",
+      "<b>Coupling/splice loss:</b> at joints and connectors due to misalignment.",
+      EQ("Loss (dB) = 10 log₁₀(P<sub>in</sub> / P<sub>out</sub>)"),
+      "#Advantages over copper cable",
+      "Very large bandwidth, low loss, no electromagnetic interference, small and light, secure.",
+      "#Single-mode vs multimode",
+      TBL([["Point", "Single-mode", "Multimode"], ["Core", "Small, about 9 µm", "Large, 50 to 62.5 µm"], ["Light paths", "One", "Many"], ["Dispersion", "Very low", "High"], ["Source", "LASER", "LED"], ["Use", "Long distance", "Short distance, LAN"]]),
+      "#Numericals",
+      EQ("NA = √(n₁² − n₂²) &nbsp; θ<sub>c</sub> = sin<sup>−1</sup>(n₂/n₁)"),
+      "<b>Dec 24:</b> n₁ = 1.6, n₂ = 1.5: NA = √(2.56 − 2.25) = √0.31 = <b>0.557</b>",
+      "<b>Dec 24:</b> n₁ = 1.4, n₂ = 1.36: θ<sub>c</sub> = sin<sup>−1</sup>(0.9714) = <b>76.27°</b>",
+      "<b>Jan 26:</b> n₁ = 1.47, n₂ = 1.0: NA = √(2.1609 − 1) = √1.1609 = <b>1.077</b>",
+      "Since this value is more than 1, in air the fibre accepts light from all angles (θ<sub>a</sub> = 90°)."
+    ],
+    trick: ["Loss-এর ৪টা নাম: <b>A-S-B-C</b> (Absorption, Scattering, Bending, Coupling)। Core-এ n বড়, তাই n₁ সবসময় আগে লেখো।", "Four losses: <b>A-S-B-C</b> (Absorption, Scattering, Bending, Coupling). The core has the bigger n, so n₁ always comes first."],
+    check: [
+      ["Two conditions for TIR?", "n₁ > n₂, and incidence angle greater than the critical angle."],
+      ["Name four fibre losses.", "Absorption, scattering, bending, coupling (splice)."],
+      ["NA for n₁ = 1.6, n₂ = 1.5?", "√0.31 = 0.557"],
+      ["Which devices are used at the receiver?", "PIN photodiode or APD."]
+    ]
+  },
+  {
+    title: "GSM architecture, handoff, TDMA vs FDMA",
+    years: "23, 24, 26",
+    bn: "GSM-কে একটা courier company ভাবো।<br>• <b>MS</b> = তুমি (ফোন + SIM)।<br>• <b>BTS</b> = পাড়ার tower, ফোনের সঙ্গে radio-তে কথা বলে।<br>• <b>BSC</b> = এলাকার manager, অনেকগুলো tower সামলায়।<br>• <b>MSC</b> = head office, কোন call কোথায় যাবে ঠিক করে।<br><br>Head office-এ কয়েকটা খাতা থাকে: <b>HLR</b> = স্থায়ী গ্রাহকের খাতা, <b>VLR</b> = এখন এলাকায় ঘুরতে আসা লোকের খাতা, <b>AUC</b> = SIM আসল কিনা পরীক্ষা, <b>EIR</b> = চুরি যাওয়া ফোনের IMEI-র তালিকা।<br><br><b>Handoff:</b> বাসে চড়ে কথা বলছো, এক tower-এর এলাকা ছেড়ে আরেকটায় ঢুকলে, তবু call কাটল না। Call-টা এক tower থেকে আরেক tower-এর হাতে দেওয়াই handoff। আগেরটা ছেড়ে পরেরটা ধরলে <b>hard</b>, পরেরটা ধরে তবে আগেরটা ছাড়লে <b>soft</b>।<br><br><b>FDMA:</b> প্রত্যেকে আলাদা ঘরে একসঙ্গে কথা বলে (আলাদা frequency)। <b>TDMA:</b> একই ঘরে পালা করে বলে (আলাদা সময়)। GSM দুটোই ব্যবহার করে।",
+    en: "Think of GSM as a courier company. The phone (MS) talks to a tower (BTS), towers are managed by a BSC, and the MSC is the head office that routes calls. HLR keeps permanent data, VLR keeps visitors' data, AUC checks the SIM, and EIR lists stolen phones. Handoff moves a running call to the next tower. In FDMA users get different frequencies. In TDMA they take turns in time.",
+    draw: () => D(196, [
+      ["b", 4, 60, 48, 40, "MS|ME + SIM", "k"], ["a", 52, 80, 72, 80], ["t", 62, 72, "Um", "middle", "n"],
+      ["b", 72, 24, 124, 106, "", "n"], ["t", 134, 40, "BSS", "middle", "t", 11],
+      ["b", 80, 62, 44, 36, "BTS", "t"], ["a", 124, 80, 144, 80], ["b", 144, 62, 44, 36, "BSC", "t"],
+      ["a", 196, 80, 206, 80],
+      ["b", 206, 24, 130, 106, "", "n"], ["t", 271, 40, "NSS", "middle", "o", 11],
+      ["b", 214, 62, 46, 36, "MSC", "o"], ["l", 260, 80, 272, 80], ["l", 272, 55, 272, 118],
+      ["b", 282, 46, 48, 18, "HLR", "g"], ["b", 282, 67, 48, 18, "VLR", "g"], ["b", 282, 88, 48, 18, "AUC", "g"], ["b", 282, 109, 48, 18, "EIR", "g"],
+      ["l", 272, 55, 282, 55], ["l", 272, 76, 282, 76], ["l", 272, 97, 282, 97], ["l", 272, 118, 282, 118],
+      ["a", 237, 98, 237, 152], ["b", 200, 152, 74, 30, "PSTN|other networks", "k"],
+      ["b", 80, 152, 100, 30, "OSS|(maintenance)", "r"], ["l", 134, 130, 134, 152, "r", 1]
+    ], "GSM architecture. MSC connects calls to PSTN."),
+    write: [
+      "#GSM architecture",
+      "GSM = Global System for Mobile communication. It is a 2G digital system. Uplink 890–915 MHz, downlink 935–960 MHz.",
+      "<b>MS (Mobile Station):</b> mobile equipment (has IMEI) + SIM (has IMSI and key Ki).",
+      "<b>BSS (Base Station Subsystem):</b> <b>BTS</b> gives the radio link to the mobile. <b>BSC</b> controls many BTSs, allots channels and handles handoff.",
+      "<b>NSS (Network Switching Subsystem):</b> <b>MSC</b> switches calls and connects to PSTN.",
+      "<b>HLR:</b> permanent subscriber data. <b>VLR:</b> temporary data of visiting subscribers.",
+      "<b>AUC:</b> checks that the SIM is genuine. <b>EIR:</b> stores IMEI and blocks stolen phones.",
+      "<b>OSS:</b> operation and maintenance of the network.",
+      "<b>Security:</b> authentication (Ki in SIM and AUC), encryption of speech, TMSI hides IMSI, IMEI check by EIR.",
+      "#Handoff",
+      "Handoff is the transfer of a call in progress from one base station (channel) to another without breaking the call.",
+      "<b>Hard handoff:</b> break before make. Old link is cut first. Used in GSM.",
+      "<b>Soft handoff:</b> make before break. Two links exist for a moment. Used in CDMA.",
+      "<b>MAHO (Mobile Assisted):</b> the mobile measures nearby signal strengths and reports to the network, so handoff is faster.",
+      "#TDMA vs FDMA (Jan 26)",
+      TBL([["Point", "FDMA", "TDMA"], ["Sharing", "Each user gets a different frequency", "Each user gets a different time slot"], ["Transmission", "Continuous", "In bursts"], ["Needs", "Guard band", "Guard time and synchronisation"], ["Signal", "Analog or digital", "Digital only"], ["Example", "AMPS (1G)", "GSM (2G), 8 slots per 200 kHz carrier"]]),
+      "#Numerical (Jan 26)",
+      "Given: 20 MHz spectrum, 25 kHz simplex channels, N = 4.",
+      "Duplex channel = 2 × 25 = 50 kHz. Total = 20,000/50 = <b>400 channels</b>.",
+      "Channels per cell = 400/4 = <b>100</b>"
+    ],
+    trick: ["<b>H</b>LR = <b>H</b>ome (স্থায়ী), <b>V</b>LR = <b>V</b>isitor (অতিথি), <b>A</b>UC = <b>A</b>sol কিনা, <b>E</b>IR = <b>E</b>quipment (ফোন)। Hard = আগে ছাড়ো, Soft = আগে ধরো।", "<b>H</b>LR = <b>H</b>ome (permanent), <b>V</b>LR = <b>V</b>isitor, <b>A</b>UC = <b>A</b>uthentic SIM, <b>E</b>IR = <b>E</b>quipment (phone). Hard = leave first, Soft = hold first."],
+    check: [
+      ["What is inside the BSS?", "BTS and BSC."],
+      ["HLR vs VLR?", "HLR stores permanent data. VLR stores temporary data of visitors."],
+      ["Hard vs soft handoff?", "Hard: break before make (GSM). Soft: make before break (CDMA)."],
+      ["Which needs guard time?", "TDMA. FDMA needs a guard band."]
+    ]
+  },
+  {
+    title: "Short notes: WDM, SONET, OFDM, APD, Bluetooth, Wi-Fi",
+    years: "23, 24, 26",
+    bn: "Short note মানে ছোট উত্তর: সংজ্ঞা, ৩টা পয়েন্ট, একটা ব্যবহার। ব্যস।<br><br><b>WDM:</b> এক রাস্তায় লাল, নীল, সবুজ গাড়ি একসঙ্গে চলে, শেষে রং দেখে আলাদা করা হয়। এক fibre-এ আলাদা রঙের (wavelength) আলো ঠিক এভাবে অনেক data নেয়।<br><b>SONET:</b> Fibre-এর রেলের timetable, সব কোম্পানির যন্ত্র এক ঘড়ি মেনে চলে। Ring আকারে জোড়া, এক দিকে তার কাটলে অন্য দিক দিয়ে যায়।<br><b>OFDM:</b> একটা বড় ট্রাকের বদলে অনেকগুলো ছোট ভ্যানে মাল পাঠানো। Data ভাগ করে অনেক ছোট carrier-এ পাঠায়। 4G আর Wi-Fi-তে লাগে।<br><b>APD:</b> খুব দুর্বল আলো ধরার যন্ত্র। একটা electron ধাক্কা মেরে আরও অনেক electron বের করে, যেন পাহাড়ে তুষারধস (avalanche)।<br><b>Bluetooth:</b> 10 মিটারের মধ্যে, যেমন earphone।<br><b>Wi-Fi:</b> বাড়ি বা অফিসের মধ্যে, 50–100 মিটার।<br><b>WiMAX:</b> গোটা শহর জুড়ে।",
+    en: "A short note needs a definition, three points and one use. WDM sends many colours of light in one fibre. SONET is a common standard for fibre networks, often in a ring. OFDM splits fast data over many small carriers. APD detects very weak light because one electron releases many more. Bluetooth covers about 10 m, Wi-Fi a building, and WiMAX a city.",
+    draw: () => D(140, [
+      ["b", 4, 20, 48, 24, "Laser λ1", "r"], ["b", 4, 52, 48, 24, "Laser λ2", "g"], ["b", 4, 84, 48, 24, "Laser λ3", "t"],
+      ["a", 52, 32, 76, 52, "r"], ["a", 52, 64, 76, 64, "g"], ["a", 52, 96, 76, 76, "t"],
+      ["b", 76, 40, 44, 48, "MUX", "o"], ["a", 120, 64, 220, 64], ["t", 170, 56, "one single fibre", "middle", "k"], ["t", 170, 80, "λ1 + λ2 + λ3", "middle", "n"],
+      ["b", 220, 40, 44, 48, "DEMUX", "o"],
+      ["a", 264, 52, 288, 32, "r"], ["a", 264, 64, 288, 64, "g"], ["a", 264, 76, 288, 96, "t"],
+      ["b", 288, 20, 48, 24, "Rx λ1", "r"], ["b", 288, 52, 48, 24, "Rx λ2", "g"], ["b", 288, 84, 48, 24, "Rx λ3", "t"],
+      ["t", 170, 130, "WDM: many wavelengths, one fibre", "middle", "k"]
+    ], "Draw this for a WDM short note"),
+    write: [
+      "#WDM (Wavelength Division Multiplexing)",
+      "Many optical signals of different wavelengths are sent through one fibre at the same time.",
+      "A multiplexer combines them at the sending end and a demultiplexer separates them at the receiving end.",
+      "It increases capacity without laying new fibre. Types: CWDM and DWDM. It is like FDM, but for light.",
+      "#SONET (Synchronous Optical Network)",
+      "A standard for synchronous digital transmission over optical fibre.",
+      "Basic rate <b>OC-1 = 51.84 Mbps</b>. OC-3 = 155.52 Mbps.",
+      "Works in a ring, so traffic takes the other path if a cable is cut (self-healing). Use: telephone backbone.",
+      "#OFDM (Orthogonal Frequency Division Multiplexing)",
+      "High-speed data is divided into many slow streams, each sent on a separate orthogonal subcarrier.",
+      "Orthogonal subcarriers overlap without interference, so bandwidth is saved.",
+      "A cyclic prefix reduces the effect of multipath fading. Use: 4G LTE, Wi-Fi, digital TV.",
+      "#APD (Avalanche Photodiode)",
+      "A photodiode operated at high reverse bias, near breakdown.",
+      "Light creates an electron-hole pair. The electron gains energy and releases more electrons by collision (<b>avalanche multiplication</b>), so it has internal gain.",
+      TBL([["Point", "PIN", "APD"], ["Internal gain", "No (1)", "Yes (about 10 to 200)"], ["Voltage", "Low", "High"], ["Sensitivity", "Lower", "Higher"], ["Noise and cost", "Low", "High"]]),
+      "#Bluetooth, Wi-Fi and WiMAX",
+      TBL([["Point", "Bluetooth", "Wi-Fi", "WiMAX"], ["Standard", "IEEE 802.15.1", "IEEE 802.11", "IEEE 802.16"], ["Range", "About 10 m", "About 50–100 m", "Several km (up to 50 km)"], ["Band", "2.4 GHz", "2.4 and 5 GHz", "2–11 GHz"], ["Use", "Earphone, mouse", "Home/office internet", "City broadband"]]),
+      "#LASER vs LED",
+      "LASER uses <b>stimulated</b> emission: coherent, narrow beam, high power, long distance.",
+      "LED uses <b>spontaneous</b> emission: incoherent, wide beam, cheap, short distance."
+    ],
+    trick: ["IEEE নম্বর ছোট থেকে বড়: Wi-Fi <b>11</b>, Bluetooth <b>15</b>, WiMAX <b>16</b>। APD-র A = Avalanche = বেশি gain। OC-1 = <b>51.84</b>।", "IEEE numbers: Wi-Fi <b>11</b>, Bluetooth <b>15</b>, WiMAX <b>16</b>. The A in APD = Avalanche = extra gain. OC-1 = <b>51.84</b>."],
+    check: [
+      ["What does WDM do?", "Sends many wavelengths of light through one fibre together."],
+      ["OC-1 rate?", "51.84 Mbps"],
+      ["Why is APD more sensitive than PIN?", "It has internal gain by avalanche multiplication."],
+      ["Two uses of OFDM?", "4G LTE and Wi-Fi."]
+    ]
+  }
+];
+
+// ==================== PASS PLAN (same code on all 4 subject sites) ====================
+// Progress is stored under one shared key, so all 4 sites show the same 15-day plan.
+const PASS_STORE = "etce_pass_v1";
+const HUBS = {
+  ie:  { bn: "Industrial Electronics", short: "Industrial", repo: "industrial-electronics-study-hub", dir: "ie-study-hub-pages" },
+  mob: { bn: "Mobile Communication", short: "Mobile", repo: "mobile-communication-study-hub", dir: "mob-study-hub-pages" },
+  acs: { bn: "Advance Communication", short: "Advance", repo: "acs-study-hub", dir: "acs-study-hub-pages" },
+  emb: { bn: "Embedded Systems", short: "Embedded", repo: "embedded-systems-study-hub", dir: "emb-study-hub-pages" }
+};
+const DAYS = [
+  { s: "ie", l: [1, 2, 3] }, { s: "ie", l: [4, 5, 6] }, { s: "ie", l: [7, 8], mcq: 1 },
+  { s: "mob", l: [1, 2, 3] }, { s: "mob", l: [4, 5, 6] }, { s: "mob", l: [7, 8], mcq: 1 },
+  { s: "acs", l: [1, 2, 3] }, { s: "acs", l: [4, 5, 6] }, { s: "acs", l: [7, 8], mcq: 1 },
+  { s: "emb", l: [1, 2, 3] }, { s: "emb", l: [4, 5, 6] }, { s: "emb", l: [7, 8], mcq: 1 },
+  { mock: ["ie", "mob"] }, { mock: ["acs", "emb"] }, { rev: ["ie", "mob", "acs", "emb"] }
+];
+const tr = (bn, en) => state.lang === "bn" ? bn : en;
+function readPass() { let p = {}; try { p = JSON.parse(localStorage.getItem(PASS_STORE)) || {}; } catch {} p.done = p.done || {}; return p; }
+function writePass(fn) { const p = readPass(); fn(p); localStorage.setItem(PASS_STORE, JSON.stringify(p)); }
+function hubUrl(code, hash) {
+  const h = hash ? "#" + hash : "";
+  if (code === PASS_CODE) return h || "#pass";
+  if (location.hostname.endsWith("github.io")) return `${location.origin}/${HUBS[code].repo}/${h}`;
+  return `${location.pathname.includes("-pages/") ? "../" : "./"}${HUBS[code].dir}/index.html${h}`;
+}
+function dayTasks(i) {
+  const d = DAYS[i], out = [];
+  if (d.l) d.l.forEach(n => out.push({ k: `${d.s}:L${n}`, url: hubUrl(d.s, "L" + n), t: `${n}. ${LESSON_TITLES[d.s][n - 1]}` }));
+  if (d.mcq) out.push({ k: `${d.s}:mcq`, url: hubUrl(d.s, "quiz"), t: tr("সব PYQ MCQ একবার করো, কারণসহ", "Do all PYQ MCQs once, with reasons") });
+  (d.mock || []).forEach(s => {
+    out.push({ k: `${s}:mock`, url: hubUrl(s, "mock"), t: `${HUBS[s].short}: ${tr("Mock-এর Group A দাও (৩০ মিনিট)", "Mock Group A (30 min)")}` });
+    out.push({ k: `${s}:hand`, t: `${HUBS[s].short}: ${tr("যেকোনো ২টা lesson না দেখে খাতায় লেখো", "write any 2 lessons on paper without looking")}` });
+  });
+  (d.rev || []).forEach(s => out.push({ k: `${s}:rev`, url: hubUrl(s, "revise"), t: `${HUBS[s].short}: ${tr("Revision mode একবার পড়ো", "read Revision mode once")}` }));
+  return out;
+}
+function dayTitle(i) {
+  const d = DAYS[i];
+  if (d.s) return HUBS[d.s].bn;
+  return d.mock ? tr("নিজের পরীক্ষা নাও", "Test yourself") : tr("শেষ রিভিশন", "Final revision");
+}
+let passDay = null, passRevise = false;
+const openLessons = new Set();
+
+const oldDiagram = id => { const d = BIG_DIAGRAMS[id]; return d ? `<div class="svg-box">${d.svg}<div style="font-size:12.5px; color:#5c5953; margin-top:4px; text-align:left;">${d.cap}</div></div>` : ""; };
+function writeHtml(list) {
+  let h = "", ul = false;
+  list.forEach(s => {
+    const li = !s.startsWith("#") && !s.startsWith("<div") && !s.startsWith("<pre");
+    if (li !== ul) { h += li ? "<ul>" : "</ul>"; ul = li; }
+    h += li ? `<li>${s}</li>` : (s.startsWith("#") ? `<h4>${s.slice(1)}</h4>` : s);
+  });
+  return h + (ul ? "</ul>" : "");
+}
+const lessonDraw = l => (l.use || []).map(oldDiagram).join("") + (l.draw ? l.draw() : "");
+
+function renderPass() {
+  const p = readPass();
+  const isDone = i => dayTasks(i).every(t => p.done[t.k]);
+  const firstOpen = DAYS.findIndex((_, i) => !isDone(i));
+  const cur = passDay ?? (firstOpen < 0 ? DAYS.length - 1 : firstOpen);
+  const left = DAYS.filter((_, i) => !isDone(i)).length;
+  let when = tr("প্রথম পরীক্ষার তারিখ দাও, তাহলে রোজ কতটা পড়তে হবে দেখাবে।", "Set your first exam date to see how much to do each day.");
+  if (p.exam) {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const n = Math.round((new Date(p.exam + "T00:00:00") - today) / 864e5);
+    if (n > 0 && left > n) when = tr(`আর ${n} দিন বাকি, কিন্তু ${left} দিনের কাজ আছে। রোজ ${Math.ceil(left / n)} দিনের কাজ করো, বা শুধু lesson গুলো পড়ো।`, `${n} days left but ${left} plan days remain. Do ${Math.ceil(left / n)} plan days per day, or read only the lessons.`);
+    else if (n > 0) when = tr(`আর ${n} দিন বাকি, ${left} দিনের কাজ বাকি। সময় আছে, চালিয়ে যাও।`, `${n} days left, ${left} plan days to go. You are on time.`);
+    else when = tr("পরীক্ষা শুরু হয়ে গেছে। পরের পরীক্ষার বিষয়ের Revision mode পড়ো।", "Exams have started. Read Revision mode of the next subject.");
+  }
+  document.getElementById("passToday").innerHTML = `
+    <div class="item ps-today">
+      <div class="ps-row"><h3>${tr("দিন", "Day")} ${cur + 1}/${DAYS.length}: ${dayTitle(cur)}</h3><span class="tag">${tr("প্রায় দেড় ঘণ্টা", "about 1.5 hours")}</span></div>
+      <div style="margin-top:8px;">${dayTasks(cur).map(t => `<div class="ps-task"><input type="checkbox" data-pk="${t.k}" ${p.done[t.k] ? "checked" : ""} aria-label="${t.t}">${t.url ? `<a href="${t.url}">${t.t}</a>` : `<span>${t.t}</span>`}</div>`).join("")}</div>
+      <div class="ps-days">${DAYS.map((_, i) => `<button type="button" class="ps-day ${isDone(i) ? "done" : ""} ${i === cur ? "sel" : ""}" data-pd="${i}" aria-label="Day ${i + 1}">${i + 1}</button>`).join("")}</div>
+      <div class="ps-row" style="margin-top:10px;"><label for="passExam" style="font-size:15px;">${tr("প্রথম পরীক্ষা", "First exam")}</label><input type="date" id="passExam" value="${p.exam || ""}"></div>
+      <p class="ps-note">${when}</p>
+    </div>
+    <details class="item"><summary style="cursor:pointer; font-weight:700; font-size:16px;">${tr("৬০-এ ২৪ কীভাবে আসবে?", "How do I get 24 out of 60?")}</summary>
+      <ul>${(state.lang === "bn" ? [
+        "<b>Group A (২০ নম্বর):</b> ১০টা MCQ। প্রতিটায় সঠিক উত্তরে ১, আর এক লাইনের কারণে ১। ৬টা ঠিক হলে কারণসহ ১২।",
+        "<b>Group B (৪০ নম্বর):</b> ৫টা প্রশ্ন, প্রতিটা ৮। প্রতিটায় মাত্র ৩ পেলেও ১৫। মোট ২৭, মানে পাস।",
+        "তাই <b>৫টা প্রশ্নই লিখবে</b>, একটাও ফাঁকা রাখবে না। ছবি, সংজ্ঞা আর ৪টা পয়েন্ট লিখলেই নম্বর আসে।",
+        "অঙ্ক থাকলে আগে করো: সূত্র লিখলেও নম্বর পাওয়া যায়।",
+        "পরীক্ষার আগের রাতে শুধু সেই বিষয়ের <b>Revision mode</b> পড়ো।"
+      ] : [
+        "<b>Group A (20 marks):</b> 10 MCQs, 1 mark for the option and 1 for a one-line reason. 6 right with reasons = 12.",
+        "<b>Group B (40 marks):</b> 5 questions of 8. Even 3 marks each = 15. Total 27, a pass.",
+        "So <b>answer all 5</b> and leave nothing blank. A diagram, a definition and 4 points earn marks.",
+        "Do numericals first: writing the formula can earn marks too.",
+        "The night before each exam, read only that subject's <b>Revision mode</b>."
+      ]).map(x => `<li>${x}</li>`).join("")}</ul></details>`;
+
+  const n = PASS.filter((_, i) => p.done[`${PASS_CODE}:L${i + 1}`]).length;
+  document.getElementById("passHead").innerHTML = `<div class="ps-row" style="margin:18px 0 10px;"><div class="section-head" style="margin:0;"><h2>${tr("পাস করার ৮টা lesson", "8 lessons to pass")}</h2><p>${n}/${PASS.length} ${tr("শেষ। এগুলো ২০২৩, ২০২৪, ২০২৬-এর পেপার থেকে বাছা।", "done. Chosen from the 2023, 2024 and 2026 papers.")}</p></div>
+    <button class="btn ${passRevise ? "btn-accent" : ""}" type="button" id="passRevBtn" aria-pressed="${passRevise}">${passRevise ? tr("Revision mode বন্ধ করো", "Close Revision mode") : "Revision mode"}</button></div>`;
+  document.getElementById("passLessons").innerHTML = PASS.map((l, i) => {
+    const id = "L" + (i + 1), done = p.done[`${PASS_CODE}:${id}`], open = passRevise || openLessons.has(id);
+    const write = `<div class="ps-write">${writeHtml(l.write)}</div><div class="ps-trick"><b>${tr("মনে রাখার উপায়:", "Memory trick:")}</b> ${tr(l.trick[0], l.trick[1])}</div>`;
+    return `<div class="item ${done ? "item-state-ok" : ""}" id="les-${id}">
+      <button class="acc-trigger" type="button" aria-expanded="${open}" data-pl="${id}"><div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:5px;"><span class="tag">${l.years}</span>${done ? `<span class="tag tag-ok">${tr("পারি", "Done")}</span>` : ""}</div>
+        <div style="font-size:17px; font-weight:700; line-height:1.38;">${i + 1}. ${l.title}</div></div>
+        <span class="acc-chev">${open ? tr("বন্ধ", "Hide") : tr("পড়ো", "Read")}</span></button>
+      ${!open ? "" : passRevise ? `<div class="acc-body open">${lessonDraw(l)}${write}</div>` : `<div class="acc-body open">
+        <div class="ps-step" style="margin-top:0;">${tr("ধাপ ১: আগে বোঝো", "Step 1: Understand")}</div><div class="analogy" style="margin-top:0;">${tr(l.bn, l.en)}</div>
+        <div class="ps-step">${tr("ধাপ ২: ছবিটা খাতায় আঁকো", "Step 2: Draw this on paper")}</div>${lessonDraw(l)}
+        <div class="ps-step">${tr("ধাপ ৩: পরীক্ষায় এটা লেখো", "Step 3: Write this in the exam")}</div>${write}
+        <div class="ps-step">${tr("ধাপ ৪: না দেখে বলো, তারপর মেলাও", "Step 4: Answer first, then tap to check")}</div>
+        ${l.check.map(c => `<details class="ps-check"><summary>${c[0]}</summary><div>${c[1]}</div></details>`).join("")}
+        <div class="btn-row"><button class="btn btn-ok" type="button" data-pok="${id}">${done ? tr("আবার পড়তে হবে", "Mark as not done") : tr("আমি এটা লিখতে পারব", "I can write this")}</button>
+        <a class="gpt-link" style="margin-top:0;" href="${gptUrl(l.title)}" target="_blank" rel="noopener noreferrer">${tr("ChatGPT-তে আরও বোঝো", "Ask ChatGPT")}</a></div></div>`}
+    </div>`;
+  }).join("");
+
+  const panel = document.getElementById("panel-pass");
+  panel.querySelectorAll("[data-pk]").forEach(c => c.onchange = () => { passDay = cur; writePass(x => { if (c.checked) x.done[c.dataset.pk] = 1; else delete x.done[c.dataset.pk]; }); renderPass(); });
+  panel.querySelectorAll("[data-pd]").forEach(b => b.onclick = () => { passDay = Number(b.dataset.pd); renderPass(); });
+  document.getElementById("passExam").onchange = e => { writePass(x => { x.exam = e.target.value; }); renderPass(); };
+  document.getElementById("passRevBtn").onclick = () => { passRevise = !passRevise; renderPass(); };
+  panel.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => {
+    const id = b.dataset.pl;
+    if (passRevise) { passRevise = false; openLessons.clear(); openLessons.add(id); }
+    else if (!openLessons.delete(id)) openLessons.add(id);
+    renderPass();
+    document.getElementById("les-" + id).scrollIntoView({ block: "start" });
+  });
+  panel.querySelectorAll("[data-pok]").forEach(b => b.onclick = () => {
+    const id = b.dataset.pok, k = `${PASS_CODE}:${id}`;
+    writePass(x => { if (x.done[k]) delete x.done[k]; else { x.done[k] = 1; openLessons.delete(id); } });
+    renderPass();
+    document.getElementById("les-" + id).scrollIntoView({ block: "start" });
+  });
+}
+function passRoute() {
+  const h = location.hash.slice(1);
+  if (/^L[1-8]$/.test(h)) {
+    passRevise = false; openLessons.add(h); switchTab("pass"); renderPass();
+    document.getElementById("les-" + h).scrollIntoView({ block: "start" });
+  } else if (h === "revise") {
+    passRevise = true; switchTab("pass"); renderPass();
+    document.getElementById("passHead").scrollIntoView({ block: "start" });
+  } else if (h && document.getElementById("panel-" + h)) switchTab(h);
+}
+document.getElementById("langBtn").addEventListener("click", renderPass);
+// Clear the hash after use so the same link works when tapped again.
+document.getElementById("panel-pass").addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (a && a.getAttribute("href") === location.hash) { e.preventDefault(); passRoute(); }
+});
+window.addEventListener("hashchange", passRoute);
+window.addEventListener("pageshow", renderPass);
+window.addEventListener("storage", renderPass);
+const subjSel = document.getElementById("subjSelect");
+subjSel.innerHTML = Object.keys(HUBS).map(k => `<option value="${k}">${HUBS[k].short}</option>`).join("");
+subjSel.value = PASS_CODE;
+subjSel.onchange = () => { const c = subjSel.value; subjSel.value = PASS_CODE; location.href = hubUrl(c, "pass"); };
+renderPass(); passRoute();
 </script>
 </body>
 </html>
